@@ -1,2 +1,4 @@
 WRITE SOMETHING HERE AND PUSH TO DIAGNOSE ISSUES AND TEST REPO
 Test Tes Test こんにちわ！このクラスは難しいですね。。。
+HIIIIIIII - chlo$
+Test
