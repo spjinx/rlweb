@@ -1,20 +1,97 @@
-[gd_scene load_steps=4 format=3 uid="uid://brnx87ywr0ttg"]
+[gd_scene load_steps=12 format=3 uid="uid://brnx87ywr0ttg"]
 
 [ext_resource type="Texture2D" uid="uid://de5li8orbo4ax" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Down-Sheet.png" id="1_g7mtp"]
-[ext_resource type="Script" uid="uid://bhbqrs0vnt7r6" path="res://Player_Character/Movement.gd" id="2_p5boh"]
+[ext_resource type="Texture2D" uid="uid://cv8x8cdu4cel4" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Side-Sheet.png" id="2_l6lyh"]
+[ext_resource type="Texture2D" uid="uid://dbm758pbr73uq" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Up-Sheet.png" id="3_bxp0e"]
+[ext_resource type="Texture2D" uid="uid://bv8sf4qjxlhbs" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Run_Base/Run_Down-Sheet.png" id="4_b7rhj"]
+[ext_resource type="Texture2D" uid="uid://dsq2r2mdvafo5" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Run_Base/Run_Side-Sheet.png" id="5_l525f"]
+[ext_resource type="Texture2D" uid="uid://b7e3156teti1p" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Run_Base/Run_Up-Sheet.png" id="6_xiiwf"]
+[ext_resource type="Texture2D" uid="uid://bf1o8l1wrcmy8" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Walk_Base/Walk_Down-Sheet.png" id="7_wmpyy"]
+[ext_resource type="Texture2D" uid="uid://c15fvggydobux" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Walk_Base/Walk_Side-Sheet.png" id="8_jlew1"]
+[ext_resource type="Texture2D" uid="uid://uiqlofc48m12" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Walk_Base/Walk_Up-Sheet.png" id="9_3ovf8"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nl3p3"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_g7mtp")
+}],
+"loop": true,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_l6lyh")
+}],
+"loop": true,
+"name": &"idle_side",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_bxp0e")
+}],
+"loop": true,
+"name": &"idle_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_b7rhj")
+}],
+"loop": true,
+"name": &"run_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_l525f")
+}],
+"loop": true,
+"name": &"run_side",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_xiiwf")
+}],
+"loop": true,
+"name": &"run_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_wmpyy")
+}],
+"loop": true,
+"name": &"walk_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_jlew1")
+}],
+"loop": true,
+"name": &"walk_side",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_3ovf8")
+}],
+"loop": true,
+"name": &"walk_up",
+"speed": 5.0
+}]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g7mtp"]
-radius = 9.0
 
 [node name="CharacterBody2D" type="CharacterBody2D"]
-position = Vector2(572, 318)
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("1_g7mtp")
-region_enabled = true
-region_rect = Rect2(69, 0, 55, 64.5)
-script = ExtResource("2_p5boh")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_nl3p3")
+animation = &"idle_down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
 shape = SubResource("CapsuleShape2D_g7mtp")
