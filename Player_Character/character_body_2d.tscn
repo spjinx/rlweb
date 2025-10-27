@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://brnx87ywr0ttg"]
+[gd_scene load_steps=24 format=3 uid="uid://brnx87ywr0ttg"]
 
 [ext_resource type="Texture2D" uid="uid://de5li8orbo4ax" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Down-Sheet.png" id="1_g7mtp"]
 [ext_resource type="Texture2D" uid="uid://cv8x8cdu4cel4" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Side-Sheet.png" id="2_l6lyh"]
@@ -10,11 +10,68 @@
 [ext_resource type="Texture2D" uid="uid://c15fvggydobux" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Walk_Base/Walk_Side-Sheet.png" id="8_jlew1"]
 [ext_resource type="Texture2D" uid="uid://uiqlofc48m12" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Walk_Base/Walk_Up-Sheet.png" id="9_3ovf8"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_l6lyh"]
+atlas = ExtResource("1_g7mtp")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bxp0e"]
+atlas = ExtResource("1_g7mtp")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b7rhj"]
+atlas = ExtResource("1_g7mtp")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l525f"]
+atlas = ExtResource("1_g7mtp")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xiiwf"]
+atlas = ExtResource("2_l6lyh")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wmpyy"]
+atlas = ExtResource("2_l6lyh")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jlew1"]
+atlas = ExtResource("2_l6lyh")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3ovf8"]
+atlas = ExtResource("2_l6lyh")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nl3p3"]
+atlas = ExtResource("3_bxp0e")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gcch4"]
+atlas = ExtResource("3_bxp0e")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ntnaw"]
+atlas = ExtResource("3_bxp0e")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ldn1"]
+atlas = ExtResource("3_bxp0e")
+region = Rect2(192, 0, 64, 64)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_nl3p3"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_g7mtp")
+"texture": SubResource("AtlasTexture_l6lyh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bxp0e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b7rhj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l525f")
 }],
 "loop": true,
 "name": &"idle_down",
@@ -22,7 +79,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_l6lyh")
+"texture": SubResource("AtlasTexture_xiiwf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wmpyy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jlew1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3ovf8")
 }],
 "loop": true,
 "name": &"idle_side",
@@ -30,7 +96,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_bxp0e")
+"texture": SubResource("AtlasTexture_nl3p3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gcch4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ntnaw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ldn1")
 }],
 "loop": true,
 "name": &"idle_up",
@@ -91,7 +166,7 @@ animations = [{
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_nl3p3")
-animation = &"idle_down"
+animation = &"idle_up"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_g7mtp")
