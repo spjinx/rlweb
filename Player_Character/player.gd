@@ -1,20 +1,19 @@
 extends CharacterBody2D
 
-extends CharacterBody2D
-
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var speed_walk := 100.0
 var speed_run := 200.0
-var velocity := Vector2.ZERO
 var is_running := false
 
 func _process(delta):
 	handle_input()
 	move_and_animate(delta)
 
+
 func handle_input():
 	velocity = Vector2.ZERO
+
 	if Input.is_action_pressed("ui_left"):
 		velocity.x -= 1
 	if Input.is_action_pressed("ui_right"):
@@ -27,6 +26,7 @@ func handle_input():
 	is_running = Input.is_action_pressed("run")
 	velocity = velocity.normalized()
 
+
 func move_and_animate(delta):
 	var current_speed = speed_run if is_running else speed_walk
 	velocity = velocity * current_speed
@@ -37,13 +37,18 @@ func move_and_animate(delta):
 	else:
 		play_movement_animation()
 
+
 func play_idle_animation():
 	match get_direction_name():
-		"up": sprite.play("idle_up")
-		"down": sprite.play("idle_down")
-		"side": 
+		"up":
+			sprite.play("idle_up")
+		"down":
+			sprite.play("idle_down")
+		"side":
 			sprite.play("idle_side")
-			sprite.flip_h = sprite.flip_h # keeps last direction
+			# Keeps facing the same way as before
+			sprite.flip_h = sprite.flip_h
+
 
 func play_movement_animation():
 	var prefix = "run" if is_running else "walk"
@@ -52,6 +57,7 @@ func play_movement_animation():
 
 	if dir == "side":
 		sprite.flip_h = velocity.x < 0
+
 
 func get_direction_name() -> String:
 	if abs(velocity.x) > abs(velocity.y):
