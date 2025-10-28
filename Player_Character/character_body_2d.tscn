@@ -408,3 +408,5 @@ frame_progress = 0.29753646
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_g7mtp")
+
+[node name="Camera2D" type="Camera2D" parent="."]
