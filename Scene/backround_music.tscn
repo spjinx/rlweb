@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://bxlb5libk3pnk"]
+
+[ext_resource type="AudioStream" uid="uid://dbq20tal2pi4t" path="res://Assets/sounds/RPG Music Starter Pack/03 Cave Dungeon LOOP.wav" id="1_lebvj"]
+
+[node name="Backround_Music" type="AudioStreamPlayer2D"]
+stream = ExtResource("1_lebvj")
+autoplay = true
+bus = &"Music"

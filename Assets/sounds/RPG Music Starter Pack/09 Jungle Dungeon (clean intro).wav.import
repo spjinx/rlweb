@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://d0cjfyboxp4gn"
+path="res://.godot/imported/09 Jungle Dungeon (clean intro).wav-b446f6e2eac86b3078b64405330c5098.sample"
+
+[deps]
+
+source_file="res://Assets/sounds/RPG Music Starter Pack/09 Jungle Dungeon (clean intro).wav"
+dest_files=["res://.godot/imported/09 Jungle Dungeon (clean intro).wav-b446f6e2eac86b3078b64405330c5098.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

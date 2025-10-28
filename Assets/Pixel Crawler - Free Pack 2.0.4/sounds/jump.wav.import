@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ds5dm1iir4skw"
+path="res://.godot/imported/jump.wav-e41ce19b51958304eb8d9ec96a98dca2.sample"
+
+[deps]
+
+source_file="res://Assets/Pixel Crawler - Free Pack 2.0.4/sounds/jump.wav"
+dest_files=["res://.godot/imported/jump.wav-e41ce19b51958304eb8d9ec96a98dca2.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

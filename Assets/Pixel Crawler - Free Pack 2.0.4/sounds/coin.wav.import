@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://5qpl5s1bjnkb"
+path="res://.godot/imported/coin.wav-09e4b6f1dc38da74bba697c0d7ad6798.sample"
+
+[deps]
+
+source_file="res://Assets/Pixel Crawler - Free Pack 2.0.4/sounds/coin.wav"
+dest_files=["res://.godot/imported/coin.wav-09e4b6f1dc38da74bba697c0d7ad6798.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
