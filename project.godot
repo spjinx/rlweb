@@ -15,6 +15,10 @@ run/main_scene="uid://brnx87ywr0ttg"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="res://Assets/icon.svg"
 
+[autoload]
+
+BackroundMusic="*res://Scene/backround_music.tscn"
+
 [display]
 
 window/stretch/mode="canvas_items"
