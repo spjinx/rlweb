@@ -6,10 +6,13 @@ var speed_walk := 100.0
 var speed_run := 200.0
 var is_running := false
 
-func _process(delta):
+func _process(delta) -> void:
 	handle_input()
 	move_and_animate(delta)
 
+func player():
+	pass
+	# required to dictate player as "player"
 
 func handle_input():
 	velocity = Vector2.ZERO
