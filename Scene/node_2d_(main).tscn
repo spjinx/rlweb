@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://pc6uus8nyybr"]
+[gd_scene load_steps=3 format=3 uid="uid://pc6uus8nyybr"]
 
-[ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://World/enemy_1.tscn" id="1_dpvsq"]
+[ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://Scene/enemy_1.tscn" id="1_br6le"]
+[ext_resource type="PackedScene" uid="uid://c4348qhw3wmm2" path="res://Scene/start_screen.tscn" id="2_tduhi"]
 
 [node name="Node2D (Main)" type="Node2D"]
 
@@ -29,7 +30,7 @@ y_sort_enabled = true
 
 [node name="Node2D (Enemies)" type="Node2D" parent="Node2D (Actors)"]
 
-[node name="Enemy 1" parent="Node2D (Actors)/Node2D (Enemies)" instance=ExtResource("1_dpvsq")]
+[node name="Enemy 1" parent="Node2D (Actors)/Node2D (Enemies)" instance=ExtResource("1_br6le")]
 
 [node name="Node2D (Projectiles)" type="Node2D" parent="Node2D (Actors)"]
 
@@ -49,3 +50,5 @@ y_sort_enabled = true
 offset_right = 40.0
 offset_bottom = 23.0
 metadata/_edit_use_anchors_ = true
+
+[node name="StartScreen" parent="." instance=ExtResource("2_tduhi")]
