@@ -17,6 +17,8 @@ var stamina_recharge_rate := 20.0 # points per second when not sprinting
 func _process(delta):
 	handle_input()
 	move_and_animate(delta)
+	update_stamina(delta)
+
 
 
 func handle_input():
@@ -31,7 +33,8 @@ func handle_input():
 	if Input.is_action_pressed("ui_down"):
 		velocity.y += 1
 
-	is_running = Input.is_action_pressed("run")
+	var wants_to_run = Input.is_action_pressed("run")
+	is_running = wants_to_run and stamina > 0
 	velocity = velocity.normalized()
 
 
@@ -45,6 +48,16 @@ func move_and_animate(delta):
 	else:
 		play_movement_animation()
 
+func update_stamina(delta):
+	if is_running and velocity != Vector2.ZERO:
+		stamina -= stamina_drain_rate * delta
+		if stamina < 0:  
+			stamina = 0
+			is_running = false
+	else:   
+		stamina += stamina_recharge_rate * delta
+		if stamina > max_stamina:
+			stamina = max_stamina
 
 func play_idle_animation():
 	match get_direction_name():
