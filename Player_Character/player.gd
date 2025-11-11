@@ -6,6 +6,14 @@ var speed_walk := 100.0
 var speed_run := 200.0
 var is_running := false
 
+# ------------------------------------------------------
+# Stamina variables
+# ------------------------------------------------------
+var max_stamina := 100.0
+var stamina := max_stamina
+var stamina_drain_rate := 30.0   # points per second while sprinting
+var stamina_recharge_rate := 20.0 # points per second when not sprinting
+
 func _process(delta):
 	handle_input()
 	move_and_animate(delta)
