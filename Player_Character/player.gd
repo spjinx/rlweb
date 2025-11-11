@@ -66,3 +66,9 @@ func get_direction_name() -> String:
 		return "up"
 	else:
 		return "down"
+
+# ------------------------------------------------------
+# Marker function so enemies can identify this as Player
+# ------------------------------------------------------
+func player(): 
+	pass
