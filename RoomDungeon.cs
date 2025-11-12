@@ -1,320 +1,285 @@
+// DungeonWithCliffs_Min.cs  (Godot 4.x, C#)
+// Attach to your parent Node2D (e.g., "DungeonRoot").
+// Set GroundMapPath and CliffsMapPath in the Inspector.
+
 using Godot;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using Godot.Collections;
 
-public partial class RoomDungeon : TileMap
+public partial class RoomDungeon : Node2D
 {
-	// ---------- Generation ----------
-	[Export] public int NumRooms { get; set; } = 8;
-	[Export] public int RoomMinSize { get; set; } = 8;
-	[Export] public int RoomMaxSize { get; set; } = 15;
-	[Export] public int CorridorWidth { get; set; } = 3;
-	[Export] public int WorldSeed { get; set; } = 0; // 0 = random
+	// --- Node paths to your two TileMaps ---
+	[Export] public NodePath GroundMapPath { get; set; }
+	[Export] public NodePath CliffsMapPath { get; set; }
 
-	// ---------- Features ----------
-	[Export] public float WallCutoutChance { get; set; } = 0.30f;
-	[Export] public float PillarChance { get; set; } = 0.15f;
-	[Export] public float CoverDensity { get; set; } = 0.08f;
+	private TileMap Ground;   // floors (terrain connect)
+	private TileMap Cliffs;   // cliffs (manual stamp)
 
-	// ---------- Atlas source & coords (for non-terrain tiles) ----------
-	[Export] public int AtlasSourceId { get; set; } = 0;             // Atlas source holding sprites
-	[Export] public Vector2I TileWall { get; set; } = new Vector2I(1, 0);
-	[Export] public Vector2I TileWallDestroyed { get; set; } = new Vector2I(2, 0);
-	[Export] public Vector2I TilePit { get; set; } = new Vector2I(3, 0);
-	[Export] public Vector2I TileCover { get; set; } = new Vector2I(4, 0);
+	// --- Map / generation knobs ---
+	[Export] public int MapWidth  { get; set; } = 80;
+	[Export] public int MapHeight { get; set; } = 60;
 
-	// ---------- Terrains (for floors via SetCellsTerrainConnect) ----------
-	[Export] public int TerrainSetId { get; set; } = 0;   // e.g., "Terrain Set 0"
-	[Export] public int FloorTerrainId { get; set; } = 0; // e.g., "Snowy" inside that set
+	[Export] public int RoomCountMin { get; set; } = 8;
+	[Export] public int RoomCountMax { get; set; } = 12;
 
-	// ---------- Layers ----------
-	[Export] public int FloorLayer { get; set; } = 0;
-	[Export] public int DecoLayer  { get; set; } = 1;
-	[Export] public int PitLayer   { get; set; } = 2;
+	[Export] public Vector2I RoomSizeMin { get; set; } = new Vector2I(8, 6);
+	[Export] public Vector2I RoomSizeMax { get; set; } = new Vector2I(18, 12);
 
-	private RandomNumberGenerator _rng;
-	private readonly List<Room> _rooms = new();
-	private readonly List<Vector2I> _floorCellsToConnect = new();
+	// Corridors wide enough to dash: total width = 2*half + 1  (2 => 5-wide)
+	[Export] public int CorridorHalfWidth { get; set; } = 2;
+	[Export] public int CenterClearRadius { get; set; } = 2;
 
-	private sealed class Room
+	// --- Floor terrain mapping (use your dump: set=0..5, terrain=0 for each) ---
+	public enum TerrainFamily { Grass, Sand, Rock, Dirt, Snow, Brick }
+	[Export] public TerrainFamily FloorFamily { get; set; } = TerrainFamily.Rock;
+
+	[ExportGroup("Floor Terrains (Terrain Set / Terrain)")]
+	[Export] public int Grass_TerrainSet { get; set; } = 0;  [Export] public int Grass_Terrain { get; set; } = 0;
+	[Export] public int Sand_TerrainSet  { get; set; } = 1;  [Export] public int Sand_Terrain  { get; set; } = 0;
+	[Export] public int Rock_TerrainSet  { get; set; } = 2;  [Export] public int Rock_Terrain  { get; set; } = 0;
+	[Export] public int Dirt_TerrainSet  { get; set; } = 3;  [Export] public int Dirt_Terrain  { get; set; } = 0;
+	[Export] public int Snow_TerrainSet  { get; set; } = 4;  [Export] public int Snow_Terrain  { get; set; } = 0;
+	[Export] public int Brick_TerrainSet { get; set; } = 5;  [Export] public int Brick_Terrain { get; set; } = 0;
+
+	// --- Cliff tiles (atlas coords in the Cliffs TileSet source) ---
+	[ExportGroup("Cliff Tiles")]
+	[Export] public int CliffSourceId { get; set; } = 1;               // your wall/cliff source id
+	[Export] public Vector2I CliffTopAtlas { get; set; } = new Vector2I(0, 0); // the lip
+	[Export] public Vector2I CliffMidAtlas { get; set; } = new Vector2I(1, 0); // repeating column
+	[Export] public Vector2I CliffBotAtlas { get; set; } = new Vector2I(2, 0); // optional bottom cap
+	[Export] public bool UseBottomCap { get; set; } = true;
+	[Export] public int CliffHeightRows { get; set; } = 2;              // how many mid rows under the top
+
+	[Export] public int Seed { get; set; } = 0;
+
+	// --- internals ---
+	private bool[,] floor;
+	private List<RectI> rooms;
+	private Random rng;
+
+	private static readonly Vector2I[] Cardinal = new[]
 	{
-		public int X, Y, W, H;
-		public Vector2I Center;
-		public Room(int x, int y, int w, int h)
-		{ X = x; Y = y; W = w; H = h; Center = new Vector2I(x + w / 2, y + h / 2); }
-
-		public bool Intersects(Room o, int pad = 2) =>
-			!(X + W + pad < o.X || X > o.X + o.W + pad || Y + H + pad < o.Y || Y > o.Y + o.H + pad);
-	}
+		new Vector2I( 0, -1), new Vector2I( 1,  0),
+		new Vector2I( 0,  1), new Vector2I(-1,  0)
+	};
 
 	public override void _Ready()
 	{
-		_rng = new RandomNumberGenerator();
-		if (WorldSeed == 0) _rng.Randomize(); else _rng.Seed = (ulong)WorldSeed;
-
-		// Try to pick a valid atlas source if the current one is missing
-		if (TileSet != null && !TileSet.HasSource(AtlasSourceId))
+		if (GroundMapPath == null || CliffsMapPath == null)
 		{
-			AtlasSourceId = FindFirstAtlasSource();
-			GD.Print($"[RoomDungeonTerrain] Auto-picked AtlasSourceId = {AtlasSourceId}");
-		}
-
-		GenerateLevel();
-	}
-
-	public override void _Input(InputEvent @event)
-	{
-		if (@event.IsActionPressed("ui_cancel"))
-		{
-			if (WorldSeed == 0) _rng.Randomize();
-			GenerateLevel();
-			GetTree().CallGroup("player", "respawn", GetSpawnPosition());
-		}
-	}
-
-	// -------- Public helpers --------
-	public Vector2 GetSpawnPosition() =>
-		_rooms.Count > 0 ? MapToLocal(_rooms[0].Center) : Vector2.Zero;
-
-	public Vector2 GetExitPosition() =>
-		_rooms.Count > 0 ? MapToLocal(_rooms[^1].Center) : Vector2.Zero;
-
-	// -------- Generation pipeline --------
-	private void GenerateLevel()
-	{
-		Clear();
-		_rooms.Clear();
-		_floorCellsToConnect.Clear();
-
-		GenerateRoomsLinear();
-		CreateCorridors();
-
-		// Use TERRAIN to place all floor cells so edges/corners auto-pick
-		if (TileSet == null)
-		{
-			GD.PushError("[RoomDungeonTerrain] TileSet is null on TileMap.");
+			GD.PushError("Set GroundMapPath and CliffsMapPath in the Inspector.");
 			return;
 		}
 
-		if (_floorCellsToConnect.Count > 0)
+		Ground = GetNode<TileMap>(GroundMapPath);
+		Cliffs = GetNode<TileMap>(CliffsMapPath);
+
+		Generate();
+	}
+
+	public void Generate()
+	{
+		rng = (Seed == 0) ? new Random() : new Random(Seed);
+
+		Ground.Clear();
+		Cliffs.Clear();
+
+		floor = new bool[MapWidth, MapHeight];
+		rooms = MakeRooms();
+
+		foreach (var r in rooms)
 		{
-			// This API exists in Godot 4.2+. If you’re on 4.1, update or switch to SetCell().
-			SetCellsTerrainConnect(
-				FloorLayer,
-				new Array<Vector2I>(_floorCellsToConnect),
-				TerrainSetId,
-				FloorTerrainId
-			);
+			CarveRect(r);
+			KeepClear(r.Center(), CenterClearRadius);
+		}
+
+		ConnectRooms();
+
+		// 1) Floors via terrain connect on Ground
+		var cells = new Array<Vector2I>(AllFloor().ToArray());
+		var (setId, terrId) = GetFloorTerrain(FloorFamily);
+		Ground.SetCellsTerrainConnect(0, cells, setId, terrId, true);
+
+		// 2) Cliffs stamped around boundary on Cliffs (top + stacked mids + optional bottom)
+		StampCliffs();
+	}
+
+	// ---------- Cliff stamping ----------
+	private void StampCliffs()
+	{
+		foreach (var rim in GatherRim())
+		{
+			// place top at rim
+			Cliffs.SetCell(0, rim, CliffSourceId, CliffTopAtlas);
+
+			// stack middles going down (+Y)
+			for (int i = 1; i <= CliffHeightRows; i++)
+			{
+				var below = new Vector2I(rim.X, rim.Y + i);
+				if (!InBounds(below)) break;
+				if (floor[below.X, below.Y]) break; // don't overwrite walkable
+				Cliffs.SetCell(0, below, CliffSourceId, CliffMidAtlas);
+			}
+
+			// optional bottom cap
+			if (UseBottomCap)
+			{
+				var bot = new Vector2I(rim.X, rim.Y + CliffHeightRows + 1);
+				if (InBounds(bot) && !floor[bot.X, bot.Y])
+					Cliffs.SetCell(0, bot, CliffSourceId, CliffBotAtlas);
+			}
+		}
+	}
+
+	private IEnumerable<Vector2I> GatherRim()
+	{
+		for (int y = 0; y < MapHeight; y++)
+		for (int x = 0; x < MapWidth; x++)
+		{
+			if (floor[x, y]) continue;
+			bool nextToFloor = false;
+			foreach (var d in Cardinal)
+			{
+				int nx = x + d.X, ny = y + d.Y;
+				if (InBounds(nx, ny) && floor[nx, ny]) { nextToFloor = true; break; }
+			}
+			if (nextToFloor) yield return new Vector2I(x, y);
+		}
+	}
+
+	// ---------- floor terrain mapping ----------
+	private (int setId, int terrId) GetFloorTerrain(TerrainFamily f) => f switch
+	{
+		TerrainFamily.Grass => (Grass_TerrainSet, Grass_Terrain),
+		TerrainFamily.Sand  => (Sand_TerrainSet,  Sand_Terrain),
+		TerrainFamily.Rock  => (Rock_TerrainSet,  Rock_Terrain),
+		TerrainFamily.Dirt  => (Dirt_TerrainSet,  Dirt_Terrain),
+		TerrainFamily.Snow  => (Snow_TerrainSet,  Snow_Terrain),
+		TerrainFamily.Brick => (Brick_TerrainSet, Brick_Terrain),
+		_ => (Rock_TerrainSet, Rock_Terrain)
+	};
+
+	// ---------- carving ----------
+	private struct RectI
+	{
+		public int X, Y, W, H;
+		public RectI(int x,int y,int w,int h){X=x;Y=y;W=w;H=h;}
+		public Vector2I Center() => new Vector2I(X + W/2, Y + H/2);
+		public bool Intersects(RectI o, int pad=2)
+		{
+			return !(X + W + pad <= o.X || o.X + o.W + pad <= X ||
+					 Y + H + pad <= o.Y || o.Y + o.H + pad <= Y);
+		}
+	}
+
+	private List<RectI> MakeRooms()
+	{
+		int target = rng.Next(RoomCountMin, RoomCountMax + 1);
+		var list = new List<RectI>();
+		int tries = target * 20;
+
+		while (list.Count < target && tries-- > 0)
+		{
+			int w = rng.Next(RoomSizeMin.X, RoomSizeMax.X + 1);
+			int h = rng.Next(RoomSizeMin.Y, RoomSizeMax.Y + 1);
+			int x = rng.Next(2, Math.Max(2, MapWidth  - w - 2));
+			int y = rng.Next(2, Math.Max(2, MapHeight - h - 2));
+			var r = new RectI(x,y,w,h);
+
+			bool overlap = false;
+			foreach (var e in list) { if (r.Intersects(e, 3)) { overlap = true; break; } }
+			if (!overlap) list.Add(r);
+		}
+		return list;
+	}
+
+	private void CarveRect(RectI r)
+	{
+		for (int yy = r.Y; yy < r.Y + r.H; yy++)
+		for (int xx = r.X; xx < r.X + r.W; xx++)
+			if (InBounds(xx, yy)) floor[xx, yy] = true;
+	}
+
+	private void KeepClear(Vector2I c, int radius)
+	{
+		for (int y = c.Y - radius; y <= c.Y + radius; y++)
+		for (int x = c.X - radius; x <= c.X + radius; x++)
+			if (InBounds(x, y)) floor[x, y] = true;
+	}
+
+	private void ConnectRooms()
+	{
+		if (rooms.Count <= 1) return;
+
+		var centers = rooms.Select(r => r.Center()).ToList();
+		var connected = new List<int> { 0 };
+		var remaining = new HashSet<int>(Enumerable.Range(1, centers.Count - 1));
+
+		while (remaining.Count > 0)
+		{
+			float best = float.MaxValue; int a = -1, b = -1;
+			foreach (int i in connected)
+			foreach (int j in remaining)
+			{
+				float d = centers[i].DistanceTo(centers[j]);
+				if (d < best) { best = d; a = i; b = j; }
+			}
+
+			CarveWide(centers[a], centers[b], CorridorHalfWidth);
+			connected.Add(b);
+			remaining.Remove(b);
+		}
+	}
+
+	private void CarveWide(Vector2I a, Vector2I b, int half)
+	{
+		bool firstX = rng.NextDouble() < 0.5;
+		if (firstX)
+		{
+			DiskLine(a, new Vector2I(b.X, a.Y), half);
+			DiskLine(new Vector2I(b.X, a.Y), b, half);
 		}
 		else
 		{
-			GD.Print("[RoomDungeonTerrain] No floor cells collected.");
+			DiskLine(a, new Vector2I(a.X, b.Y), half);
+			DiskLine(new Vector2I(a.X, b.Y), b, half);
 		}
-
-		CreateWalls();       // optional overlays
-		AddRoomFeatures();
-		AddOuterPits();
-
-		GD.Print($"[RoomDungeonTerrain] Rooms: {_rooms.Count}, Floor cells: {_floorCellsToConnect.Count}");
+		KeepClear(a, 1);
+		KeepClear(b, 1);
 	}
 
-	private void GenerateRoomsLinear()
+	private void DiskLine(Vector2I from, Vector2I to, int r)
 	{
-		int currentX = 5;
-		int currentY = 20;
-
-		for (int i = 0; i < NumRooms; i++)
+		var p = from;
+		var step = new Vector2I(Math.Sign(to.X - from.X), Math.Sign(to.Y - from.Y));
+		while (p != to)
 		{
-			int w = _rng.RandiRange(RoomMinSize, RoomMaxSize);
-			int h = _rng.RandiRange(RoomMinSize, RoomMaxSize);
-			var candidate = new Room(currentX, currentY, w, h);
-
-			bool overlaps = false;
-			foreach (var r in _rooms) { if (candidate.Intersects(r)) { overlaps = true; break; } }
-
-			if (!overlaps)
-			{
-				_rooms.Add(candidate);
-				CarveRoom(candidate);
-
-				currentX += w + _rng.RandiRange(3, 8);
-				currentY += _rng.RandiRange(-5, 5);
-			}
-			else
-			{
-				currentY += _rng.RandiRange(-3, 3);
-				i--; // retry
-			}
+			Disk(p, r);
+			p = new Vector2I(p.X + step.X, p.Y + step.Y);
 		}
+		Disk(to, r);
 	}
 
-	private void CarveRoom(Room room)
+	private void Disk(Vector2I c, int r)
 	{
-		for (int x = room.X; x < room.X + room.W; x++)
-		for (int y = room.Y; y < room.Y + room.H; y++)
-			_floorCellsToConnect.Add(new Vector2I(x, y));
-	}
-
-	private void CreateCorridors()
-	{
-		for (int i = 0; i < _rooms.Count - 1; i++)
+		for (int y = c.Y - r; y <= c.Y + r; y++)
+		for (int x = c.X - r; x <= c.X + r; x++)
 		{
-			var a = _rooms[i];
-			var b = _rooms[i + 1];
-			var start = a.Center;
-			var end   = b.Center;
-
-			if (_rng.Randf() > 0.5f)
-			{
-				CreateHorizontalCorridor(start.X, end.X, start.Y);
-				CreateVerticalCorridor(start.Y, end.Y, end.X);
-			}
-			else
-			{
-				CreateVerticalCorridor(start.Y, end.Y, start.X);
-				CreateHorizontalCorridor(start.X, end.X, end.Y);
-			}
+			if (!InBounds(x, y)) continue;
+			if ((x - c.X)*(x - c.X) + (y - c.Y)*(y - c.Y) <= r*r)
+				floor[x, y] = true;
 		}
 	}
 
-	private void CreateHorizontalCorridor(int x1, int x2, int y)
+	private IEnumerable<Vector2I> AllFloor()
 	{
-		int sx = Math.Min(x1, x2), ex = Math.Max(x1, x2);
-		int half = CorridorWidth / 2;
-		for (int x = sx; x <= ex; x++)
-		for (int off = -half; off <= half; off++)
-			_floorCellsToConnect.Add(new Vector2I(x, y + off));
+		for (int y = 0; y < MapHeight; y++)
+		for (int x = 0; x < MapWidth; x++)
+			if (floor[x, y]) yield return new Vector2I(x, y);
 	}
 
-	private void CreateVerticalCorridor(int y1, int y2, int x)
-	{
-		int sy = Math.Min(y1, y2), ey = Math.Max(y1, y2);
-		int half = CorridorWidth / 2;
-		for (int y = sy; y <= ey; y++)
-		for (int off = -half; off <= half; off++)
-			_floorCellsToConnect.Add(new Vector2I(x + off, y));
-	}
-
-	private void CreateWalls()
-	{
-		// For each floor cell, if a neighbor is empty on both Floor/Deco, place a wall (edge overlay)
-		var floors = GetUsedCells(FloorLayer);
-		foreach (var c in floors)
-		{
-			for (int dx = -1; dx <= 1; dx++)
-			for (int dy = -1; dy <= 1; dy++)
-			{
-				if (dx == 0 && dy == 0) continue;
-				var n = new Vector2I(c.X + dx, c.Y + dy);
-
-				bool emptyFloor = GetCellSourceId(FloorLayer, n) == -1;
-				bool emptyDeco  = GetCellSourceId(DecoLayer,  n) == -1;
-
-				if (emptyFloor && emptyDeco)
-					SetCell(DecoLayer, n, AtlasSourceId, TileWall);
-			}
-		}
-	}
-
-	private void AddRoomFeatures()
-	{
-		foreach (var room in _rooms)
-		{
-			// Pillars (2x2)
-			if (_rng.Randf() < PillarChance)
-			{
-				int num = _rng.RandiRange(1, 3);
-				for (int i = 0; i < num; i++)
-				{
-					int px = _rng.RandiRange(room.X + 2, room.X + room.W - 3);
-					int py = _rng.RandiRange(room.Y + 2, room.Y + room.H - 3);
-					for (int dx = 0; dx < 2; dx++)
-					for (int dy = 0; dy < 2; dy++)
-						SetCell(DecoLayer, new Vector2I(px + dx, py + dy), AtlasSourceId, TileWall);
-				}
-			}
-
-			// Cover
-			int numCover = Mathf.FloorToInt(room.W * room.H * CoverDensity);
-			for (int i = 0; i < numCover; i++)
-			{
-				int cx = _rng.RandiRange(room.X + 1, room.X + room.W - 2);
-				int cy = _rng.RandiRange(room.Y + 1, room.Y + room.H - 2);
-				var pos = new Vector2I(cx, cy);
-
-				bool isFloor = GetCellSourceId(FloorLayer, pos) != -1;
-				bool decoEmpty = GetCellSourceId(DecoLayer, pos) == -1;
-
-				if (isFloor && decoEmpty)
-					SetCell(DecoLayer, pos, AtlasSourceId, TileCover);
-			}
-
-			AddWallCutouts(room);
-		}
-	}
-
-	private void AddWallCutouts(Room room)
-	{
-		var border = new List<Vector2I>();
-		for (int x = room.X - 1; x <= room.X + room.W; x++)
-		{ border.Add(new Vector2I(x, room.Y - 1)); border.Add(new Vector2I(x, room.Y + room.H)); }
-		for (int y = room.Y - 1; y <= room.Y + room.H; y++)
-		{ border.Add(new Vector2I(room.X - 1, y)); border.Add(new Vector2I(room.X + room.W, y)); }
-
-		foreach (var p in border)
-		{
-			if (GetCellSourceId(DecoLayer, p) != -1 &&
-				GetCellAtlasCoords(DecoLayer, p) == TileWall)
-			{
-				if (_rng.Randf() < WallCutoutChance)
-				{
-					if (_rng.Randf() > 0.5f)
-						SetCell(DecoLayer, p, AtlasSourceId, TileWallDestroyed);
-					else
-						// Turn it into a walkable opening (we just draw a basic floor sprite here;
-						// terrain visuals will still look correct because the surrounding cells are connected)
-						SetCell(FloorLayer, p, AtlasSourceId, new Vector2I(0, 0));
-				}
-			}
-		}
-	}
-
-	private void AddOuterPits()
-	{
-		var filled = GetUsedCells(FloorLayer);
-		if (filled.Count == 0) return;
-
-		int minX = filled[0].X, maxX = filled[0].X;
-		int minY = filled[0].Y, maxY = filled[0].Y;
-		foreach (var c in filled)
-		{
-			if (c.X < minX) minX = c.X; if (c.X > maxX) maxX = c.X;
-			if (c.Y < minY) minY = c.Y; if (c.Y > maxY) maxY = c.Y;
-		}
-
-		int thick = 2;
-		for (int x = minX - thick - 2; x <= maxX + thick + 2; x++)
-		for (int y = minY - thick - 2; y <= maxY + thick + 2; y++)
-		{
-			var pos = new Vector2I(x, y);
-			bool emptyFloor = GetCellSourceId(FloorLayer, pos) == -1;
-			bool emptyDeco  = GetCellSourceId(DecoLayer,  pos) == -1;
-			if (emptyFloor && emptyDeco)
-				SetCell(PitLayer, pos, AtlasSourceId, TilePit);
-		}
-	}
-
-	// -------- helpers --------
-	private int FindFirstAtlasSource()
-	{
-		if (TileSet == null) return 0;
-		int count = TileSet.GetSourceCount();
-		for (int i = 0; i < count; i++)
-		{
-			int sid = TileSet.GetSourceId(i);
-			if (TileSet.GetSource(sid) is TileSetAtlasSource) return sid;
-		}
-		return 0;
-	}
+	private bool InBounds(Vector2I p) => InBounds(p.X, p.Y);
+	private bool InBounds(int x, int y) => x >= 0 && x < MapWidth && y >= 0 && y < MapHeight;
 }
