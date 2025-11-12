@@ -1,6 +1,5 @@
-// DungeonWithCliffs_Min.cs  (Godot 4.x, C#)
-// Attach to your parent Node2D (e.g., "DungeonRoot").
-// Set GroundMapPath and CliffsMapPath in the Inspector.
+// RoomDungeon_CompleteWalls.cs
+// Floors + airtight thick walls with proper corners and floor-underpaint
 
 using Godot;
 using System;
@@ -10,14 +9,12 @@ using Godot.Collections;
 
 public partial class RoomDungeon : Node2D
 {
-	// --- Node paths to your two TileMaps ---
 	[Export] public NodePath GroundMapPath { get; set; }
-	[Export] public NodePath CliffsMapPath { get; set; }
+	[Export] public NodePath WallsMapPath { get; set; }
 
-	private TileMap Ground;   // floors (terrain connect)
-	private TileMap Cliffs;   // cliffs (manual stamp)
+	private TileMap Ground;
+	private TileMap Walls;
 
-	// --- Map / generation knobs ---
 	[Export] public int MapWidth  { get; set; } = 80;
 	[Export] public int MapHeight { get; set; } = 60;
 
@@ -27,15 +24,13 @@ public partial class RoomDungeon : Node2D
 	[Export] public Vector2I RoomSizeMin { get; set; } = new Vector2I(8, 6);
 	[Export] public Vector2I RoomSizeMax { get; set; } = new Vector2I(18, 12);
 
-	// Corridors wide enough to dash: total width = 2*half + 1  (2 => 5-wide)
 	[Export] public int CorridorHalfWidth { get; set; } = 2;
 	[Export] public int CenterClearRadius { get; set; } = 2;
 
-	// --- Floor terrain mapping (use your dump: set=0..5, terrain=0 for each) ---
 	public enum TerrainFamily { Grass, Sand, Rock, Dirt, Snow, Brick }
 	[Export] public TerrainFamily FloorFamily { get; set; } = TerrainFamily.Rock;
 
-	[ExportGroup("Floor Terrains (Terrain Set / Terrain)")]
+	[ExportGroup("Floor Terrains")]
 	[Export] public int Grass_TerrainSet { get; set; } = 0;  [Export] public int Grass_Terrain { get; set; } = 0;
 	[Export] public int Sand_TerrainSet  { get; set; } = 1;  [Export] public int Sand_Terrain  { get; set; } = 0;
 	[Export] public int Rock_TerrainSet  { get; set; } = 2;  [Export] public int Rock_Terrain  { get; set; } = 0;
@@ -43,39 +38,48 @@ public partial class RoomDungeon : Node2D
 	[Export] public int Snow_TerrainSet  { get; set; } = 4;  [Export] public int Snow_Terrain  { get; set; } = 0;
 	[Export] public int Brick_TerrainSet { get; set; } = 5;  [Export] public int Brick_Terrain { get; set; } = 0;
 
-	// --- Cliff tiles (atlas coords in the Cliffs TileSet source) ---
-	[ExportGroup("Cliff Tiles")]
-	[Export] public int CliffSourceId { get; set; } = 1;               // your wall/cliff source id
-	[Export] public Vector2I CliffTopAtlas { get; set; } = new Vector2I(0, 0); // the lip
-	[Export] public Vector2I CliffMidAtlas { get; set; } = new Vector2I(1, 0); // repeating column
-	[Export] public Vector2I CliffBotAtlas { get; set; } = new Vector2I(2, 0); // optional bottom cap
-	[Export] public bool UseBottomCap { get; set; } = true;
-	[Export] public int CliffHeightRows { get; set; } = 2;              // how many mid rows under the top
+	[ExportGroup("Complete Wall Tileset")]
+	[Export] public int WallSourceId { get; set; } = 1;
+
+	// Outer corners
+	[Export] public Vector2I OuterTopLeft     { get; set; } = new Vector2I(1, 13);
+	[Export] public Vector2I TopEdge          { get; set; } = new Vector2I(2, 13);
+	[Export] public Vector2I OuterTopRight    { get; set; } = new Vector2I(4, 13);
+
+	// Sides / fill
+	[Export] public Vector2I LeftEdge         { get; set; } = new Vector2I(5, 2);
+	[Export] public Vector2I Center           { get; set; } = new Vector2I(3, 2);
+	[Export] public Vector2I RightEdge        { get; set; } = new Vector2I(0, 2);
+
+	// Inner corners (concave)
+	[Export] public Vector2I InnerTopLeft     { get; set; } = new Vector2I(1, 5);
+	[Export] public Vector2I InnerTopRight    { get; set; } = new Vector2I(4, 5);
+	[Export] public Vector2I InnerBottomLeft  { get; set; } = new Vector2I(4, 12);
+	[Export] public Vector2I InnerBottomRight { get; set; } = new Vector2I(1, 12);
+
+	// Bottom row
+	[Export] public Vector2I OuterBottomLeft  { get; set; } = new Vector2I(4, 0);
+	[Export] public Vector2I BottomEdge       { get; set; } = new Vector2I(3, 0);
+	[Export] public Vector2I OuterBottomRight { get; set; } = new Vector2I(1, 0);
+
+	[Export] public int WallThickness { get; set; } = 5;
 
 	[Export] public int Seed { get; set; } = 0;
 
-	// --- internals ---
 	private bool[,] floor;
+	private bool[,] wall;
 	private List<RectI> rooms;
 	private Random rng;
 
-	private static readonly Vector2I[] Cardinal = new[]
-	{
-		new Vector2I( 0, -1), new Vector2I( 1,  0),
-		new Vector2I( 0,  1), new Vector2I(-1,  0)
-	};
-
 	public override void _Ready()
 	{
-		if (GroundMapPath == null || CliffsMapPath == null)
+		if (GroundMapPath == null || WallsMapPath == null)
 		{
-			GD.PushError("Set GroundMapPath and CliffsMapPath in the Inspector.");
+			GD.PushError("Set GroundMapPath and WallsMapPath in the Inspector.");
 			return;
 		}
-
 		Ground = GetNode<TileMap>(GroundMapPath);
-		Cliffs = GetNode<TileMap>(CliffsMapPath);
-
+		Walls  = GetNode<TileMap>(WallsMapPath);
 		Generate();
 	}
 
@@ -84,9 +88,10 @@ public partial class RoomDungeon : Node2D
 		rng = (Seed == 0) ? new Random() : new Random(Seed);
 
 		Ground.Clear();
-		Cliffs.Clear();
+		Walls.Clear();
 
 		floor = new bool[MapWidth, MapHeight];
+		wall  = new bool[MapWidth, MapHeight];
 		rooms = MakeRooms();
 
 		foreach (var r in rooms)
@@ -94,62 +99,158 @@ public partial class RoomDungeon : Node2D
 			CarveRect(r);
 			KeepClear(r.Center(), CenterClearRadius);
 		}
-
 		ConnectRooms();
 
-		// 1) Floors via terrain connect on Ground
-		var cells = new Array<Vector2I>(AllFloor().ToArray());
-		var (setId, terrId) = GetFloorTerrain(FloorFamily);
-		Ground.SetCellsTerrainConnect(0, cells, setId, terrId, true);
+		// 1) Build airtight thick wall mask and place wall tiles first
+		BuildThickWalls();
 
-		// 2) Cliffs stamped around boundary on Cliffs (top + stacked mids + optional bottom)
-		StampCliffs();
+		// 2) Underpaint floor into any wall cell that touches floor (kills “moat”)
+		PaintFloorUnderWalls();
+
+		// 3) Now paint the floor terrain after underpaint
+		var floorCells = new Array<Vector2I>(AllFloor().ToArray());
+		var (floorSet, floorTerr) = GetFloorTerrain(FloorFamily);
+		Ground.SetCellsTerrainConnect(0, floorCells, floorSet, floorTerr, true);
+
+		GD.Print($"Generated {rooms.Count} rooms with thick airtight walls + underpainted floor");
 	}
 
-	// ---------- Cliff stamping ----------
-	private void StampCliffs()
+	// ---------- WALL BUILD ----------
+
+	private void BuildThickWalls()
 	{
-		foreach (var rim in GatherRim())
+		// First ring: 8-neighbor dilation of floor, minus floor itself
+		bool[,] ring = Dilate(floor, includeDiagonals: true);
+		for (int y = 0; y < MapHeight; y++)
+		for (int x = 0; x < MapWidth; x++)
+			wall[x, y] = ring[x, y] && !floor[x, y];
+
+		// Bridge diagonal pinholes inside L turns
+		BridgeDiagonalGaps();
+
+		// Thicken outward
+		for (int i = 1; i < WallThickness; i++)
 		{
-			// place top at rim
-			Cliffs.SetCell(0, rim, CliffSourceId, CliffTopAtlas);
+			bool[,] next = Dilate(wall, includeDiagonals: true);
+			for (int y = 0; y < MapHeight; y++)
+			for (int x = 0; x < MapWidth; x++)
+				wall[x, y] = wall[x, y] || (next[x, y] && !floor[x, y]);
+		}
 
-			// stack middles going down (+Y)
-			for (int i = 1; i <= CliffHeightRows; i++)
-			{
-				var below = new Vector2I(rim.X, rim.Y + i);
-				if (!InBounds(below)) break;
-				if (floor[below.X, below.Y]) break; // don't overwrite walkable
-				Cliffs.SetCell(0, below, CliffSourceId, CliffMidAtlas);
-			}
+		PlaceWallTilesWithInnerCorners();
+	}
 
-			// optional bottom cap
-			if (UseBottomCap)
+	private bool[,] Dilate(bool[,] src, bool includeDiagonals)
+	{
+		bool[,] outm = new bool[MapWidth, MapHeight];
+		Vector2I[] neigh = includeDiagonals
+			? new Vector2I[] { new(0,-1), new(1,0), new(0,1), new(-1,0), new(-1,-1), new(1,-1), new(-1,1), new(1,1) }
+			: new Vector2I[] { new(0,-1), new(1,0), new(0,1), new(-1,0) };
+
+		for (int y = 0; y < MapHeight; y++)
+		for (int x = 0; x < MapWidth; x++)
+		{
+			if (src[x, y]) { outm[x, y] = true; continue; }
+			foreach (var d in neigh)
 			{
-				var bot = new Vector2I(rim.X, rim.Y + CliffHeightRows + 1);
-				if (InBounds(bot) && !floor[bot.X, bot.Y])
-					Cliffs.SetCell(0, bot, CliffSourceId, CliffBotAtlas);
+				int nx = x + d.X, ny = y + d.Y;
+				if (InBounds(nx, ny) && src[nx, ny]) { outm[x, y] = true; break; }
 			}
 		}
+		return outm;
 	}
 
-	private IEnumerable<Vector2I> GatherRim()
+	private void BridgeDiagonalGaps()
 	{
 		for (int y = 0; y < MapHeight; y++)
 		for (int x = 0; x < MapWidth; x++)
 		{
-			if (floor[x, y]) continue;
-			bool nextToFloor = false;
-			foreach (var d in Cardinal)
-			{
-				int nx = x + d.X, ny = y + d.Y;
-				if (InBounds(nx, ny) && floor[nx, ny]) { nextToFloor = true; break; }
-			}
-			if (nextToFloor) yield return new Vector2I(x, y);
+			if (wall[x, y] || floor[x, y]) continue;
+
+			bool n = InBounds(x, y - 1) && floor[x, y - 1];
+			bool s = InBounds(x, y + 1) && floor[x, y + 1];
+			bool e = InBounds(x + 1, y) && floor[x + 1, y];
+			bool w = InBounds(x - 1, y) && floor[x - 1, y];
+
+			if ((n && w) || (n && e) || (s && w) || (s && e))
+				wall[x, y] = true;
 		}
 	}
 
-	// ---------- floor terrain mapping ----------
+	private void PaintFloorUnderWalls()
+	{
+		for (int y = 0; y < MapHeight; y++)
+		for (int x = 0; x < MapWidth; x++)
+		{
+			if (!wall[x, y]) continue;
+
+			bool n  = InBounds(x, y - 1) && floor[x, y - 1];
+			bool s  = InBounds(x, y + 1) && floor[x, y + 1];
+			bool e  = InBounds(x + 1, y) && floor[x + 1, y];
+			bool w  = InBounds(x - 1, y) && floor[x - 1, y];
+			bool ne = InBounds(x + 1, y - 1) && floor[x + 1, y - 1];
+			bool nw = InBounds(x - 1, y - 1) && floor[x - 1, y - 1];
+			bool se = InBounds(x + 1, y + 1) && floor[x + 1, y + 1];
+			bool sw = InBounds(x - 1, y + 1) && floor[x - 1, y + 1];
+
+			if (n || s || e || w || ne || nw || se || sw)
+				floor[x, y] = true; // underpaint
+		}
+	}
+
+	private void PlaceWallTilesWithInnerCorners()
+	{
+		int placed = 0;
+
+		for (int y = 0; y < MapHeight; y++)
+		for (int x = 0; x < MapWidth; x++)
+		{
+			if (!wall[x, y]) continue;
+
+			bool hasFloorN  = InBounds(x, y - 1) && floor[x, y - 1];
+			bool hasFloorS  = InBounds(x, y + 1) && floor[x, y + 1];
+			bool hasFloorE  = InBounds(x + 1, y) && floor[x + 1, y];
+			bool hasFloorW  = InBounds(x - 1, y) && floor[x - 1, y];
+			bool hasFloorNE = InBounds(x + 1, y - 1) && floor[x + 1, y - 1];
+			bool hasFloorNW = InBounds(x - 1, y - 1) && floor[x - 1, y - 1];
+			bool hasFloorSE = InBounds(x + 1, y + 1) && floor[x + 1, y + 1];
+			bool hasFloorSW = InBounds(x - 1, y + 1) && floor[x - 1, y + 1];
+
+			Vector2I tileToUse = Center;
+
+			// Concave inner corners: two orthogonals = floor, diagonal = not floor
+			if (hasFloorN && hasFloorW && !hasFloorNW)
+				tileToUse = InnerTopLeft;
+			else if (hasFloorN && hasFloorE && !hasFloorNE)
+				tileToUse = InnerTopRight;
+			else if (hasFloorS && hasFloorW && !hasFloorSW)
+				tileToUse = InnerBottomLeft;
+			else if (hasFloorS && hasFloorE && !hasFloorSE)
+				tileToUse = InnerBottomRight;
+			// Convex outer corners
+			else if (hasFloorS && hasFloorE && !hasFloorN && !hasFloorW)
+				tileToUse = OuterTopLeft;
+			else if (hasFloorS && hasFloorW && !hasFloorN && !hasFloorE)
+				tileToUse = OuterTopRight;
+			else if (hasFloorN && hasFloorE && !hasFloorS && !hasFloorW)
+				tileToUse = OuterBottomLeft;
+			else if (hasFloorN && hasFloorW && !hasFloorS && !hasFloorE)
+				tileToUse = OuterBottomRight;
+			// Edges
+			else if (hasFloorS)      tileToUse = TopEdge;
+			else if (hasFloorN)      tileToUse = BottomEdge;
+			else if (hasFloorE)      tileToUse = LeftEdge;
+			else if (hasFloorW)      tileToUse = RightEdge;
+
+			Walls.SetCell(0, new Vector2I(x, y), WallSourceId, tileToUse);
+			placed++;
+		}
+
+		GD.Print($"Placed {placed} wall tiles (with inner corners)");
+	}
+
+	// ---------- FLOOR GEN HELPERS ----------
+
 	private (int setId, int terrId) GetFloorTerrain(TerrainFamily f) => f switch
 	{
 		TerrainFamily.Grass => (Grass_TerrainSet, Grass_Terrain),
@@ -161,7 +262,6 @@ public partial class RoomDungeon : Node2D
 		_ => (Rock_TerrainSet, Rock_Terrain)
 	};
 
-	// ---------- carving ----------
 	private struct RectI
 	{
 		public int X, Y, W, H;
