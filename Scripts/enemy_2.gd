@@ -24,10 +24,10 @@ func _ready():
 
 func _physics_process(delta):
 	if dead:
-		$Detection_area/CollisionShape2D.disabled = true
+		$detection_area/CollisionShape2D.disabled = true
 		return
 	
-	$Detection_area/CollisionShape2D.disabled = false
+	$detection_area/CollisionShape2D.disabled = false
 	
 	var direction = Vector2.ZERO
 	
