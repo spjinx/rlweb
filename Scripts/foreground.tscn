@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cm6qpec2kyxcx"]
+[gd_scene load_steps=0 format=3 uid="uid://cm6qpec2kyxcx"]
 
 [node name="Foreground" type="Node2D"]
 
