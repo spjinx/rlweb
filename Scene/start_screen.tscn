@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3 uid="uid://c4348qhw3wmm2"]
+[gd_scene load_steps=5 format=3 uid="uid://c4348qhw3wmm2"]
 
 [ext_resource type="Script" uid="uid://w4hi3kdq8qs7" path="res://World/Start_Screen.gd" id="1_xbpbg"]
+[ext_resource type="Texture2D" uid="uid://qnpi4ae3woxe" path="res://Assets/UI/generated-image (1).png" id="2_7kgh8"]
+[ext_resource type="FontFile" uid="uid://qwkp3gr52jc3" path="res://Assets/UI/fonts/slkscr.ttf" id="3_ak1hu"]
+[ext_resource type="FontFile" uid="uid://c8bn6wo7t83r5" path="res://Assets/UI/fonts/slkscre.ttf" id="3_vfsvp"]
 
 [node name="StartScreen" type="Control"]
 layout_mode = 3
@@ -12,6 +15,12 @@ grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("1_xbpbg")
+
+[node name="Backround" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("2_7kgh8")
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -29,12 +38,23 @@ alignment = 1
 [node name="RougeLike" type="Label" parent="CenterContainer/Menu"]
 layout_mode = 2
 
+[node name="Game Title" type="Label" parent="CenterContainer/Menu"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_vfsvp")
+theme_override_font_sizes/font_size = 72
+text = "Game Title"
+horizontal_alignment = 1
+vertical_alignment = 1
+justification_flags = 162
+
 [node name="StartButton" type="Button" parent="CenterContainer/Menu"]
 custom_minimum_size = Vector2(300, 80)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_ak1hu")
 text = "Start"
 
 [node name="QuitButton" type="Button" parent="CenterContainer/Menu"]
 custom_minimum_size = Vector2(300, 80)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_ak1hu")
 text = "Quit"
