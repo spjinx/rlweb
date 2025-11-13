@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://blqyhosbrjvnn"]
+
+[ext_resource type="Script" uid="uid://cr1qtttqfx5h" path="res://walkerUnit.cs" id="1_87bri"]
+
+[node name="walkerUnit" type="Node2D"]
+script = ExtResource("1_87bri")

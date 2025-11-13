@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="WebRogue"
-run/main_scene="uid://c4348qhw3wmm2"
-config/features=PackedStringArray("4.5", "GL Compatibility")
+run/main_scene="uid://brnx87ywr0ttg"
+config/features=PackedStringArray("4.5", "C#", "GL Compatibility")
 config/icon="res://Assets/icon.svg"
 
 [autoload]

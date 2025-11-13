@@ -1,0 +1,54 @@
+[gd_scene load_steps=3 format=3 uid="uid://dfhib1xyfhw1f"]
+
+[ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://Scene/enemy_1.tscn" id="1_br6le"]
+[ext_resource type="PackedScene" uid="uid://c4348qhw3wmm2" path="res://Scene/start_screen.tscn" id="2_tduhi"]
+
+[node name="Node2D (Main)" type="Node2D"]
+
+[node name="TileMapLayer (World)" type="TileMapLayer" parent="."]
+
+[node name="TM_Layer 0 (Ground)" type="TileMapLayer" parent="TileMapLayer (World)"]
+
+[node name="TM_Layer 0 (Walls)" type="TileMapLayer" parent="TileMapLayer (World)"]
+
+[node name="TM_Layer 0 (Decor)" type="TileMapLayer" parent="TileMapLayer (World)"]
+
+[node name="Node2D (Actors)" type="Node2D" parent="."]
+
+[node name="Node2D (PlayerRoot)" type="Node2D" parent="Node2D (Actors)"]
+
+[node name="CharacterBody2D (Player)" type="CharacterBody2D" parent="Node2D (Actors)/Node2D (PlayerRoot)"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D (Actors)/Node2D (PlayerRoot)/CharacterBody2D (Player)"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Node2D (Actors)/Node2D (PlayerRoot)/CharacterBody2D (Player)"]
+y_sort_enabled = true
+
+[node name="Timer (Dash)" type="Timer" parent="Node2D (Actors)/Node2D (PlayerRoot)/CharacterBody2D (Player)"]
+
+[node name="Timer (DashCooldown)" type="Timer" parent="Node2D (Actors)/Node2D (PlayerRoot)/CharacterBody2D (Player)"]
+
+[node name="Node2D (Enemies)" type="Node2D" parent="Node2D (Actors)"]
+
+[node name="Enemy 1" parent="Node2D (Actors)/Node2D (Enemies)" instance=ExtResource("1_br6le")]
+
+[node name="Node2D (Projectiles)" type="Node2D" parent="Node2D (Actors)"]
+
+[node name="Node2D (Loot)" type="Node2D" parent="Node2D (Actors)"]
+
+[node name="Node2D (Effects)" type="Node2D" parent="Node2D (Actors)"]
+
+[node name="Node2D (Systems)" type="Node2D" parent="."]
+
+[node name="Node2D (WaveDirector)" type="Node2D" parent="Node2D (Systems)"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="CanvasLayer (UI)" type="CanvasLayer" parent="."]
+
+[node name="Label (MPLabel)" type="Label" parent="CanvasLayer (UI)"]
+offset_right = 40.0
+offset_bottom = 23.0
+metadata/_edit_use_anchors_ = true
+
+[node name="StartScreen" parent="." instance=ExtResource("2_tduhi")]
