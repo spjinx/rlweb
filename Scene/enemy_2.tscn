@@ -151,7 +151,7 @@ script = ExtResource("1_u5tv6")
 position = Vector2(1, -10)
 sprite_frames = SubResource("SpriteFrames_rhx1w")
 animation = &"death"
-frame_progress = 0.081060484
+frame_progress = 0.74327886
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_2ucb6")

@@ -4,7 +4,7 @@ extends Node
 
 
 
-var enemy_scene = preload("res://World/enemy_1.tscn")
+var enemy_scene = preload("res://Scene/enemy_1.tscn")
 
 func _ready():
 	# Spawn enemies at specific positions when the level loads
