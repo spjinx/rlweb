@@ -5,17 +5,17 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_s3jbq"]
 atlas = ExtResource("1_jo1ms")
-region = Rect2(98, 382, 44, 6)
+region = Rect2(98, 386, 44, 2)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_c3eba"]
 atlas = ExtResource("2_psnte")
-region = Rect2(98, 382, 44, 6)
+region = Rect2(98, 386, 44, 2)
 
 [node name="HUD" type="CanvasLayer"]
 
 [node name="StaminaBar" type="TextureProgressBar" parent="."]
 offset_right = 44.0
-offset_bottom = 6.0
+offset_bottom = 2.0
 value = 100.0
 texture_under = SubResource("AtlasTexture_s3jbq")
 texture_progress = SubResource("AtlasTexture_c3eba")
