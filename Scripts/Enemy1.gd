@@ -31,14 +31,14 @@ func _physics_process(delta):
 	else:
 		velocity = Vector2.ZERO
 		$AnimatedSprite2D.play('idle')
-
-
-# Checking player in detection area
+		
+		
+# Finding player in detection area
 func _on_detection_area_body_entered(body: Node2D) -> void:
 	if body.has_method('player'): # must include "player" function on player script
 		player_in_area = true
 		player = body
-		
+
 func _on_detection_area_body_exited(body: Node2D) -> void:
 	if body.has_method('player'):
 		player_in_area = false
@@ -46,9 +46,9 @@ func _on_detection_area_body_exited(body: Node2D) -> void:
 
 
 # Hit-box and killing enemy
-func _on_hitbox_to_kill_enemy_area_entered(area: Area2D) -> void:
+func _on_hitbox_to_kill_enemy_body_entered(body: Node2D) -> void:
 	var damage
-	if area.has_method("player"):
+	if body.has_method("player"):
 		damage = 50
 		take_damage(damage)
 		

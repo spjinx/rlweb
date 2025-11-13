@@ -168,6 +168,6 @@ shape = SubResource("CircleShape2D_1q402")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Detection_area"]
 shape = SubResource("CircleShape2D_iyinq")
 
-[connection signal="area_entered" from="hitbox_to_kill_enemy" to="." method="_on_hitbox_to_kill_enemy_area_entered"]
+[connection signal="body_entered" from="hitbox_to_kill_enemy" to="." method="_on_hitbox_to_kill_enemy_body_entered"]
 [connection signal="body_entered" from="Detection_area" to="." method="_on_detection_area_body_entered"]
 [connection signal="body_exited" from="Detection_area" to="." method="_on_detection_area_body_exited"]
