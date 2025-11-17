@@ -4,7 +4,7 @@ extends Control
 @onready var start_button: Button = $CenterContainer/Menu/StartButton
 @onready var quit_button: Button = $CenterContainer/Menu/QuitButton
 
-const GAME_SCENE := "res://Player_Character/character_body_2d.tscn"
+const GAME_SCENE := "res://Scripts/terrainGenTest.tscn"
 # If you add settings later, point to it here:
 const SETTINGS_SCENE := ""  # e.g., "res://scenes/Settings.tscn"
 

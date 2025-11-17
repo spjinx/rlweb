@@ -49,3 +49,7 @@ metadata/_edit_use_anchors_ = true
 
 [node name="StartScreen" parent="." instance=ExtResource("2_tduhi")]
 z_index = 20
+offset_left = 12.0
+offset_top = 4.0
+offset_right = 1148.0
+offset_bottom = 653.0
