@@ -1,6 +1,6 @@
-[gd_scene load_steps=4 format=3 uid="uid://bw6n1l2w7hlfg"]
+[gd_scene load_steps=4 format=3 uid="uid://dl2wuiv8f81v4"]
 
-[ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://Scene/enemy_1.tscn" id="1_br6le"]
+[ext_resource type="PackedScene" path="res://Scene/enemy_1.tscn" id="1_br6le"]
 [ext_resource type="PackedScene" path="res://Scripts/terrainGenTest.tscn" id="1_qp3b2"]
 [ext_resource type="PackedScene" uid="uid://c4348qhw3wmm2" path="res://Scene/start_screen.tscn" id="2_tduhi"]
 

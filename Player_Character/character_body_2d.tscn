@@ -1,4 +1,4 @@
-[gd_scene load_steps=61 format=3 uid="uid://brnx87ywr0ttg"]
+[gd_scene load_steps=63 format=3 uid="uid://brnx87ywr0ttg"]
 
 [ext_resource type="Script" uid="uid://bbi2wovut55h7" path="res://Player_Character/player.gd" id="1_bxp0e"]
 [ext_resource type="Texture2D" uid="uid://de5li8orbo4ax" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Down-Sheet.png" id="1_g7mtp"]
@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://bf1o8l1wrcmy8" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Walk_Base/Walk_Down-Sheet.png" id="7_wmpyy"]
 [ext_resource type="Texture2D" uid="uid://c15fvggydobux" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Walk_Base/Walk_Side-Sheet.png" id="8_jlew1"]
 [ext_resource type="Texture2D" uid="uid://uiqlofc48m12" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Walk_Base/Walk_Up-Sheet.png" id="9_3ovf8"]
+[ext_resource type="AudioStream" uid="uid://occgcet8e8wl" path="res://Assets/sounds/walking-on-a-gravel-169409.mp3" id="11_l525f"]
+[ext_resource type="AudioStream" uid="uid://by4inw2egcfy" path="res://Assets/sounds/running-on-gravel-301880.mp3" id="12_xiiwf"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l6lyh"]
 atlas = ExtResource("1_g7mtp")
@@ -410,3 +412,9 @@ frame_progress = 0.29753646
 shape = SubResource("CapsuleShape2D_g7mtp")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="WalkSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("11_l525f")
+
+[node name="RunSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("12_xiiwf")
