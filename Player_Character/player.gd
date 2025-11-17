@@ -1,18 +1,23 @@
 extends CharacterBody2D
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var walk_sound: AudioStreamPlayer2D = $WalkSound
+@onready var run_sound: AudioStreamPlayer2D = $RunSound
 
 var speed_walk := 100.0
 var speed_run := 200.0
 var is_running := false
 
-func _process(delta) -> void:
+var step_timer := 0.0
+var walk_step_delay := 0.35
+var run_step_delay  := 0.20
+
+
+func _process(delta):
 	handle_input()
 	move_and_animate(delta)
+	handle_footsteps(delta)
 
-func player():
-	pass
-	# required to dictate player as "player"
 
 func handle_input():
 	velocity = Vector2.ZERO
@@ -69,3 +74,26 @@ func get_direction_name() -> String:
 		return "up"
 	else:
 		return "down"
+		
+		
+func handle_footsteps(delta):
+	step_timer -= delta
+
+	# No movement → stop sounds
+	if velocity == Vector2.ZERO:
+		walk_sound.stop()
+		run_sound.stop()
+		step_timer = 0.0
+		return
+
+	# Running footsteps
+	if is_running:
+		if step_timer <= 0:
+			run_sound.play()
+			step_timer = run_step_delay
+		return
+
+	# Walking footsteps
+	if step_timer <= 0:
+		walk_sound.play()
+		step_timer = walk_step_delay
