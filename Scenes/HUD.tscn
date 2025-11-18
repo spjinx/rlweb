@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://c5qkdysw0iu4n"]
+[gd_scene load_steps=6 format=3 uid="uid://c5qkdysw0iu4n"]
 
 [ext_resource type="Texture2D" uid="uid://darfhvwe2vex0" path="res://Assets/Health&Stamina/Red/BorderBG.png" id="1_jo1ms"]
+[ext_resource type="Script" uid="uid://btvb0souhpkpd" path="res://Scenes/hud.gd" id="1_psnte"]
 [ext_resource type="Texture2D" uid="uid://1l5bot6d5jw1" path="res://Assets/Health&Stamina/Red/Colors.png" id="2_psnte"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_s3jbq"]
@@ -12,6 +13,7 @@ atlas = ExtResource("2_psnte")
 region = Rect2(98, 386, 44, 2)
 
 [node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_psnte")
 
 [node name="StaminaBar" type="TextureProgressBar" parent="."]
 offset_right = 44.0
