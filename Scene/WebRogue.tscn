@@ -7,43 +7,6 @@
 [node name="Node2D (Main)" type="Node2D"]
 
 [node name="World" parent="." instance=ExtResource("1_qp3b2")]
-MapWidth = null
-MapHeight = null
-RoomCountMin = null
-RoomCountMax = null
-RoomSizeMin = null
-RoomSizeMax = null
-CorridorHalfWidth = null
-CenterClearRadius = null
-FloorFamily = null
-Grass_TerrainSet = null
-Grass_Terrain = null
-Sand_TerrainSet = null
-Sand_Terrain = null
-Rock_TerrainSet = null
-Rock_Terrain = null
-Dirt_TerrainSet = null
-Dirt_Terrain = null
-Snow_TerrainSet = null
-Snow_Terrain = null
-Brick_TerrainSet = null
-Brick_Terrain = null
-WallSourceId = null
-OuterTopLeft = null
-TopEdge = null
-OuterTopRight = null
-LeftEdge = null
-Center = null
-RightEdge = null
-InnerTopLeft = null
-InnerTopRight = null
-InnerBottomLeft = null
-InnerBottomRight = null
-OuterBottomLeft = null
-BottomEdge = null
-OuterBottomRight = null
-WallThickness = null
-Seed = null
 
 [node name="Node2D (Actors)" type="Node2D" parent="."]
 
