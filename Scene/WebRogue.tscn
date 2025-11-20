@@ -1,18 +1,18 @@
-[gd_scene load_steps=4 format=3 uid="uid://dl2wuiv8f81v4"]
+[gd_scene load_steps=5 format=3 uid="uid://dl2wuiv8f81v4"]
 
 [ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://Scene/enemy_1.tscn" id="1_br6le"]
 [ext_resource type="PackedScene" uid="uid://22k1uqgttwip" path="res://Scripts/terrainGenTest.tscn" id="1_qp3b2"]
+[ext_resource type="Script" uid="uid://tkxqit5p76jk" path="res://Scripts/GameManager.cs" id="1_wdk3l"]
 [ext_resource type="PackedScene" uid="uid://brnx87ywr0ttg" path="res://Player_Character/character_body_2d.tscn" id="2_iugiq"]
 
 [node name="Node2D (Main)" type="Node2D"]
+script = ExtResource("1_wdk3l")
+DungeonGeneratorPath = NodePath("World")
+PlayerScene = ExtResource("2_iugiq")
 
 [node name="World" parent="." instance=ExtResource("1_qp3b2")]
 
 [node name="Node2D (Actors)" type="Node2D" parent="."]
-
-[node name="Node2D (PlayerRoot)" type="Node2D" parent="Node2D (Actors)"]
-
-[node name="CharacterBody2D" parent="Node2D (Actors)/Node2D (PlayerRoot)" instance=ExtResource("2_iugiq")]
 
 [node name="Node2D (Enemies)" type="Node2D" parent="Node2D (Actors)"]
 
@@ -27,8 +27,6 @@
 [node name="Node2D (Systems)" type="Node2D" parent="."]
 
 [node name="Node2D (WaveDirector)" type="Node2D" parent="Node2D (Systems)"]
-
-[node name="Camera2D" type="Camera2D" parent="."]
 
 [node name="CanvasLayer (UI)" type="CanvasLayer" parent="."]
 layer = 32
