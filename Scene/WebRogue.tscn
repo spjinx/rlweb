@@ -1,11 +1,14 @@
-[gd_scene load_steps=5 format=3 uid="uid://dl2wuiv8f81v4"]
+[gd_scene load_steps=7 format=3 uid="uid://dl2wuiv8f81v4"]
 
 [ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://Scene/enemy_1.tscn" id="1_br6le"]
 [ext_resource type="PackedScene" uid="uid://22k1uqgttwip" path="res://Scripts/terrainGenTest.tscn" id="1_qp3b2"]
 [ext_resource type="Script" uid="uid://tkxqit5p76jk" path="res://Scripts/GameManager.cs" id="1_wdk3l"]
 [ext_resource type="PackedScene" uid="uid://brnx87ywr0ttg" path="res://Player_Character/character_body_2d.tscn" id="2_iugiq"]
+[ext_resource type="Script" uid="uid://cavkil2rsnr6g" path="res://Scripts/EnemySpawner.cs" id="4_iugiq"]
+[ext_resource type="PackedScene" uid="uid://dm48bewco2ts3" path="res://Scene/enemy_2.tscn" id="6_yvtsu"]
 
 [node name="Node2D (Main)" type="Node2D"]
+position = Vector2(166, 106)
 script = ExtResource("1_wdk3l")
 DungeonGeneratorPath = NodePath("World")
 PlayerScene = ExtResource("2_iugiq")
@@ -15,8 +18,6 @@ PlayerScene = ExtResource("2_iugiq")
 [node name="Node2D (Actors)" type="Node2D" parent="."]
 
 [node name="Node2D (Enemies)" type="Node2D" parent="Node2D (Actors)"]
-
-[node name="Enemy 1" parent="Node2D (Actors)/Node2D (Enemies)" instance=ExtResource("1_br6le")]
 
 [node name="Node2D (Projectiles)" type="Node2D" parent="Node2D (Actors)"]
 
@@ -32,6 +33,15 @@ PlayerScene = ExtResource("2_iugiq")
 layer = 32
 
 [node name="Label (MPLabel)" type="Label" parent="CanvasLayer (UI)"]
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 166.0
+offset_top = 106.0
+offset_right = 206.0
+offset_bottom = 129.0
 metadata/_edit_use_anchors_ = true
+
+[node name="EnemySpawner" type="Node2D" parent="."]
+script = ExtResource("4_iugiq")
+DungeonPath = NodePath("../World")
+EnemiesContainerPath = NodePath("../Node2D (Actors)/Node2D (Enemies)")
+Enemy1Scene = ExtResource("1_br6le")
+Enemy2Scene = ExtResource("6_yvtsu")

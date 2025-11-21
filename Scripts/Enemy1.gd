@@ -35,12 +35,12 @@ func _physics_process(delta):
 		
 # Finding player in detection area
 func _on_detection_area_body_entered(body: Node2D) -> void:
-	if body.has_method('player'): # must include "player" function on player script
+	if body.is_in_group('player'): # must include "player" function on player script
 		player_in_area = true
 		player = body
 
 func _on_detection_area_body_exited(body: Node2D) -> void:
-	if body.has_method('player'):
+	if body.is_in_group('player'):
 		player_in_area = false
 		player = null
 
@@ -48,7 +48,7 @@ func _on_detection_area_body_exited(body: Node2D) -> void:
 # Hit-box and killing enemy
 func _on_hitbox_to_kill_enemy_body_entered(body: Node2D) -> void:
 	var damage
-	if body.has_method("player"):
+	if body.is_in_group("player"):
 		damage = 50
 		take_damage(damage)
 		
