@@ -148,19 +148,24 @@ radius = 40.04997
 script = ExtResource("1_mne56")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 5)
+scale = Vector2(1.625, 1.625)
 shape = SubResource("CircleShape2D_gtqbf")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -5)
-scale = Vector2(0.2760417, 0.3203125)
+scale = Vector2(0.506, 0.587)
 sprite_frames = SubResource("SpriteFrames_enb31")
-animation = &"idle"
+animation = &"death"
+frame_progress = 0.08581912
 
 [node name="hitbox_to_kill_enemy" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="hitbox_to_kill_enemy"]
+position = Vector2(0, 3.115265)
+scale = Vector2(2.63, 2.63)
 shape = SubResource("CircleShape2D_1q402")
 
 [node name="Detection_area" type="Area2D" parent="."]

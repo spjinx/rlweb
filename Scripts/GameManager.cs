@@ -73,6 +73,8 @@ public partial class GameManager : Node2D
 		// Instance the player
 		player = PlayerScene.Instantiate<CharacterBody2D>();
 		player.GlobalPosition = spawnPosition;
+		
+		player.AddToGroup("player");
 
 		// Add player to scene
 		AddChild(player);
