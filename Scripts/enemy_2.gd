@@ -16,6 +16,9 @@ var flock_group = "enemies"
 var separation_radius = 50
 var cohesion_radius = 150
 
+@onready var alert_sound: AudioStreamPlayer2D = $Skeleton_Alert
+@onready var death_sound: AudioStreamPlayer2D = $Skeleton_Death
+
 func _ready():
 	dead = false
 	add_to_group(flock_group)
@@ -108,6 +111,7 @@ func _on_detection_area_body_entered(body: Node2D) -> void:
 	if body.is_in_group('player'):
 		player_in_area = true
 		player = body
+		alert_sound.play()
 
 func _on_detection_area_body_exited(body: Node2D) -> void:
 	if body.is_in_group('player'):
@@ -130,5 +134,6 @@ func take_damage(damage):
 func death():
 	dead = true
 	$AnimatedSprite2D.play("death")
+	death_sound.play()
 	await get_tree().create_timer(1).timeout
 	queue_free()

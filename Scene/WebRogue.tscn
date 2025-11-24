@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3 uid="uid://dl2wuiv8f81v4"]
+[gd_scene load_steps=8 format=3 uid="uid://dl2wuiv8f81v4"]
 
 [ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://Scene/enemy_1.tscn" id="1_br6le"]
 [ext_resource type="PackedScene" uid="uid://22k1uqgttwip" path="res://Scripts/terrainGenTest.tscn" id="1_qp3b2"]
 [ext_resource type="Script" uid="uid://tkxqit5p76jk" path="res://Scripts/GameManager.cs" id="1_wdk3l"]
 [ext_resource type="PackedScene" uid="uid://brnx87ywr0ttg" path="res://Player_Character/character_body_2d.tscn" id="2_iugiq"]
+[ext_resource type="AudioStream" uid="uid://dkah51fftlvdy" path="res://Assets/sounds/bone-crack-3-121580.mp3" id="4_ibe11"]
 [ext_resource type="Script" uid="uid://cavkil2rsnr6g" path="res://Scripts/EnemySpawner.cs" id="4_iugiq"]
 [ext_resource type="PackedScene" uid="uid://dm48bewco2ts3" path="res://Scene/enemy_2.tscn" id="6_yvtsu"]
 
@@ -18,6 +19,9 @@ PlayerScene = ExtResource("2_iugiq")
 [node name="Node2D (Actors)" type="Node2D" parent="."]
 
 [node name="Node2D (Enemies)" type="Node2D" parent="Node2D (Actors)"]
+
+[node name="Skeleton_Alert" type="AudioStreamPlayer2D" parent="Node2D (Actors)/Node2D (Enemies)"]
+stream = ExtResource("4_ibe11")
 
 [node name="Node2D (Projectiles)" type="Node2D" parent="Node2D (Actors)"]
 
