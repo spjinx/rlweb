@@ -1,8 +1,8 @@
 extends CharacterBody2D
 
-# Original variables
+# Basic variables
 var speed = 50
-var health = 100
+var health = 200  # Takes 4 hits to kill (50 damage each)
 var dead = false
 var player_in_area = false
 var player
@@ -15,8 +15,6 @@ var alert_radius = 200
 var flock_group = "enemies"
 var separation_radius = 50
 var cohesion_radius = 150
-
-
 
 func _ready():
 	dead = false
@@ -73,7 +71,7 @@ func alert_nearby_enemies():
 			enemy.alerted = true
 			enemy.player = player
 
-# Flocking function - avoid crowding
+# Flocking - avoid crowding
 func get_separation() -> Vector2:
 	var steer = Vector2.ZERO
 	var neighbors = get_tree().get_nodes_in_group(flock_group)
@@ -87,8 +85,7 @@ func get_separation() -> Vector2:
 			steer += diff.normalized() / distance
 	return steer
 
-
-# Flocking function - stay together
+# Flocking - stay together
 func get_cohesion() -> Vector2:
 	var center = Vector2.ZERO
 	var count = 0
@@ -102,39 +99,36 @@ func get_cohesion() -> Vector2:
 			count += 1
 	
 	if count > 0:
-		center /= count # Group Center
+		center /= count
 		return (center - global_position).normalized()
 	return Vector2.ZERO
 
-
-# Player detection functionality
+# Player detection
 func _on_detection_area_body_entered(body: Node2D) -> void:
-	if body.has_method('player'):
+	if body.is_in_group('player'):
 		player_in_area = true
 		player = body
 
 func _on_detection_area_body_exited(body: Node2D) -> void:
-	if body.has_method('player'):
+	if body.is_in_group('player'):
 		player_in_area = false
 		if not alerted:
 			player = null
 
-
-# Death fucntionality
+# Taking damage from player attacks
 func _on_hitbox_body_entered(body: Node2D) -> void:
-	var damage
-	if body.has_method("player"):
-		damage = 50
+	if body.is_in_group("player"):
+		var damage = 50
 		take_damage(damage)
-		
+
 func take_damage(damage):
 	health = health - damage
 	if health <= 0 and !dead:
 		death()
-		
+
+# Simple death like Enemy1
 func death():
 	dead = true
 	$AnimatedSprite2D.play("death")
 	await get_tree().create_timer(1).timeout
 	queue_free()
-		

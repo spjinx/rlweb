@@ -139,10 +139,10 @@ animations = [{
 radius = 22.203604
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_oaack"]
-radius = 24.04163
+radius = 26.019224
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_vwcgd"]
-radius = 89.0
+radius = 68.117546
 
 [node name="Enemy2" type="CharacterBody2D"]
 script = ExtResource("1_u5tv6")
@@ -150,15 +150,20 @@ script = ExtResource("1_u5tv6")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(1, -10)
 sprite_frames = SubResource("SpriteFrames_rhx1w")
-animation = &"death"
-frame_progress = 0.74327886
+animation = &"idle"
+frame_progress = 0.26400462
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(2, -9)
+scale = Vector2(0.695, 0.695)
 shape = SubResource("CircleShape2D_2ucb6")
 
 [node name="hitbox" type="Area2D" parent="."]
+position = Vector2(-1.9999999, 4.9999995)
+scale = Vector2(1.07, 1.07)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="hitbox"]
+position = Vector2(2, -7)
 shape = SubResource("CircleShape2D_oaack")
 
 [node name="detection_area" type="Area2D" parent="."]
@@ -166,5 +171,7 @@ shape = SubResource("CircleShape2D_oaack")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="detection_area"]
 shape = SubResource("CircleShape2D_vwcgd")
 
+[connection signal="body_entered" from="hitbox" to="." method="_on_hitbox_body_entered"]
+[connection signal="body_exited" from="hitbox" to="." method="_on_hitbox_body_exited"]
 [connection signal="body_entered" from="detection_area" to="." method="_on_detection_area_body_entered"]
 [connection signal="body_exited" from="detection_area" to="." method="_on_detection_area_body_exited"]

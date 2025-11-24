@@ -1,5 +1,6 @@
-// RoomDungeon_CompleteWalls.cs
+// RoomDungeon.cs
 // Floors + airtight thick walls with proper corners and floor-underpaint
+// WITH SPAWNING SUPPORT METHODS ADDED
 
 using Godot;
 using System;
@@ -12,8 +13,8 @@ public partial class RoomDungeon : Node2D
 	[Export] public NodePath GroundMapPath { get; set; }
 	[Export] public NodePath WallsMapPath { get; set; }
 
-	private TileMap Ground;
-	private TileMap Walls;
+	public TileMap Ground;
+	public TileMap Walls;
 
 	[Export] public int MapWidth  { get; set; } = 80;
 	[Export] public int MapHeight { get; set; } = 60;
@@ -104,7 +105,7 @@ public partial class RoomDungeon : Node2D
 		// 1) Build airtight thick wall mask and place wall tiles first
 		BuildThickWalls();
 
-		// 2) Underpaint floor into any wall cell that touches floor (kills “moat”)
+		// 2) Underpaint floor into any wall cell that touches floor (kills "moat")
 		PaintFloorUnderWalls();
 
 		// 3) Now paint the floor terrain after underpaint
@@ -262,7 +263,7 @@ public partial class RoomDungeon : Node2D
 		_ => (Rock_TerrainSet, Rock_Terrain)
 	};
 
-	private struct RectI
+	public struct RectI
 	{
 		public int X, Y, W, H;
 		public RectI(int x,int y,int w,int h){X=x;Y=y;W=w;H=h;}
@@ -382,4 +383,88 @@ public partial class RoomDungeon : Node2D
 
 	private bool InBounds(Vector2I p) => InBounds(p.X, p.Y);
 	private bool InBounds(int x, int y) => x >= 0 && x < MapWidth && y >= 0 && y < MapHeight;
+
+	// ---------- SPAWNING SUPPORT METHODS ----------
+
+	/// <summary>
+	/// Exposes the list of generated rooms for spawn systems
+	/// </summary>
+	public List<RectI> GetRooms()
+	{
+		return rooms;
+	}
+
+	/// <summary>
+	/// Gets the center position of a specific room in world coordinates
+	/// </summary>
+	public Vector2 GetRoomCenterWorld(int roomIndex)
+	{
+		if (roomIndex < 0 || roomIndex >= rooms.Count)
+		{
+			GD.PushError($"Invalid room index: {roomIndex}");
+			return Vector2.Zero;
+		}
+
+		Vector2I tileCenter = rooms[roomIndex].Center();
+		return Ground.MapToLocal(tileCenter);
+	}
+
+	/// <summary>
+	/// Checks if a tile coordinate is floor
+	/// </summary>
+	public bool IsFloorTile(Vector2I tile)
+	{
+		if (!InBounds(tile))
+			return false;
+		
+		return floor[tile.X, tile.Y];
+	}
+
+	/// <summary>
+	/// Checks if a tile coordinate is wall
+	/// </summary>
+	public bool IsWallTile(Vector2I tile)
+	{
+		if (!InBounds(tile))
+			return false;
+		
+		return wall[tile.X, tile.Y];
+	}
+
+	/// <summary>
+	/// Gets a random floor tile within a specific room
+	/// </summary>
+	public Vector2I GetRandomFloorInRoom(int roomIndex, int padding = 1)
+	{
+		if (roomIndex < 0 || roomIndex >= rooms.Count)
+		{
+			GD.PushError($"Invalid room index: {roomIndex}");
+			return Vector2I.Zero;
+		}
+
+		var room = rooms[roomIndex];
+		
+		// Create list of valid tiles in room
+		var validTiles = new List<Vector2I>();
+		
+		for (int y = room.Y + padding; y < room.Y + room.H - padding; y++)
+		{
+			for (int x = room.X + padding; x < room.X + room.W - padding; x++)
+			{
+				Vector2I tile = new Vector2I(x, y);
+				if (IsFloorTile(tile) && !IsWallTile(tile))
+				{
+					validTiles.Add(tile);
+				}
+			}
+		}
+
+		if (validTiles.Count == 0)
+		{
+			return room.Center();
+		}
+
+		int randomIndex = rng.Next(0, validTiles.Count);
+		return validTiles[randomIndex];
+	}
 }
