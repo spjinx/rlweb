@@ -1,13 +1,12 @@
-// Player.cs
+// PlayerWithSpawn.cs
 using Godot;
 using System;
 
 public partial class PlayerWithSpawn : CharacterBody2D
 {
-	// Define the signal. Note: It must end with 'EventHandler' in C#
+	// 1. DEFINE THE SIGNAL
 	[Signal]
 	public delegate void StaminaChangedEventHandler(float currentStamina, float maxStamina);
-	// ------------------------
 
 	[ExportGroup("Node References")]
 	[Export] public AnimatedSprite2D Sprite { get; set; }
@@ -39,9 +38,6 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	private float stepTimer = 0.0f;
 	private float runToWalkTimer = 0.0f;
-	// Unused in provided code, but kept for compatibility
-	private float runToWalkDelay = 0.2f; 
-
 	private RoomDungeon dungeon;
 	private string lastDirection = "down";
 
@@ -49,9 +45,8 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	{
 		stamina = MaxStamina;
 		
-		// Emit once at start so HUD syncs immediately
+		// 2. EMIT SIGNAL AT START (Syncs HUD immediately)
 		EmitSignal(SignalName.StaminaChanged, stamina, MaxStamina);
-		// ---------------------
 
 		if (Sprite == null) Sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 		if (WalkSound == null) WalkSound = GetNode<AudioStreamPlayer2D>("WalkSound");
@@ -61,7 +56,6 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		{
 			dungeon = GetNode<RoomDungeon>(DungeonPath);
 			if (dungeon != null) CallDeferred(nameof(SpawnInDungeon), SpawnRoomIndex);
-			else GD.PushWarning($"Player: Could not find dungeon at path: {DungeonPath}");
 		}
 	}
 
@@ -85,7 +79,6 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 		Vector2I spawnTile = dungeon.GetRandomFloorInRoom(roomIndex, 2);
 		Vector2 spawnPos = dungeon.Ground.MapToLocal(spawnTile);
-
 		GlobalPosition = spawnPos;
 	}
 
@@ -134,52 +127,44 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		else
 		{
 			stamina += StaminaRechargeRate * delta;
-			if (stamina > MaxStamina)
-				stamina = MaxStamina;
-
-			if (!canRun && stamina > StaminaRechargeThreshold)
-				canRun = true;
+			if (stamina > MaxStamina) stamina = MaxStamina;
+			if (!canRun && stamina > StaminaRechargeThreshold) canRun = true;
 		}
 
-		// --- ADD THIS BLOCK ---
-		// Only emit signal if value actually changed to save performance
+		// 3. EMIT SIGNAL WHEN CHANGED
+		// Only emit if the value actually changed to save performance
 		if (Math.Abs(stamina - previousStamina) > 0.01f)
 		{
 			EmitSignal(SignalName.StaminaChanged, stamina, MaxStamina);
 		}
-		// ----------------------
 	}
 
 	private void PlayIdleAnimation()
 	{
 		string dir = GetDirectionName();
-		string anim = "idle_" + dir;
-		// Simple safety check
-		if(Sprite.SpriteFrames.HasAnimation(anim)) 
-			Sprite.Play(anim);
+		// Check animation exists to prevent crashes
+		string anim = $"idle_{dir}";
+		if (Sprite.SpriteFrames.HasAnimation(anim)) Sprite.Play(anim);
 	}
 
 	private void PlayMovementAnimation()
 	{
 		string prefix = (isRunning) ? "run" : "walk";
 		string dir = GetDirectionName();
-		Sprite.Play($"{prefix}_{dir}");
+		string anim = $"{prefix}_{dir}";
+		
+		if (Sprite.SpriteFrames.HasAnimation(anim)) Sprite.Play(anim);
 
-		if (dir == "side")
-			Sprite.FlipH = Velocity.X < 0;
+		if (dir == "side") Sprite.FlipH = Velocity.X < 0;
 	}
 
 	private string GetDirectionName()
 	{
 		if (Velocity.LengthSquared() == 0) return "down";
-
-		string direction;
-		if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y)) direction = "side";
-		else if (Velocity.Y < 0) direction = "up";
-		else direction = "down";
-
-		lastDirection = direction;
-		return direction;
+		if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y)) return "side";
+		if (Velocity.Y < 0) return "up";
+		lastDirection = "down"; 
+		return "down";
 	}
 
 	private void HandleFootsteps(float delta)
@@ -195,18 +180,14 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 		if (isRunning)
 		{
-			if (stepTimer <= 0)
-			{
-				RunSound.Play();
-				stepTimer = RunStepDelay;
-			}
-			return;
+			if (stepTimer <= 0) { RunSound.Play(); stepTimer = RunStepDelay; }
 		}
-
-		if (stepTimer <= 0)
+		else
 		{
-			WalkSound.Play();
-			stepTimer = WalkStepDelay;
+			if (stepTimer <= 0) { WalkSound.Play(); stepTimer = WalkStepDelay; }
 		}
 	}
+
+	public float GetStamina() => stamina;
+	public float GetMaxStamina() => MaxStamina;
 }

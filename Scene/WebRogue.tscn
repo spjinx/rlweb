@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://dl2wuiv8f81v4"]
+[gd_scene load_steps=8 format=3 uid="uid://dl2wuiv8f81v4"]
 
 [ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://Scene/enemy_1.tscn" id="1_br6le"]
 [ext_resource type="PackedScene" uid="uid://22k1uqgttwip" path="res://Scripts/terrainGenTest.tscn" id="1_qp3b2"]
@@ -7,7 +7,6 @@
 [ext_resource type="AudioStream" uid="uid://dkah51fftlvdy" path="res://Assets/sounds/bone-crack-3-121580.mp3" id="4_ibe11"]
 [ext_resource type="Script" uid="uid://cavkil2rsnr6g" path="res://Scripts/EnemySpawner.cs" id="4_iugiq"]
 [ext_resource type="PackedScene" uid="uid://dm48bewco2ts3" path="res://Scene/enemy_2.tscn" id="6_yvtsu"]
-[ext_resource type="PackedScene" uid="uid://c5qkdysw0iu4n" path="res://Scenes/HUD.tscn" id="8_ibe11"]
 
 [node name="Node2D (Main)" type="Node2D"]
 position = Vector2(166, 106)
@@ -50,5 +49,3 @@ DungeonPath = NodePath("../World")
 EnemiesContainerPath = NodePath("../Node2D (Actors)/Node2D (Enemies)")
 Enemy1Scene = ExtResource("1_br6le")
 Enemy2Scene = ExtResource("6_yvtsu")
-
-[node name="HUD" parent="." instance=ExtResource("8_ibe11")]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=64 format=3 uid="uid://brnx87ywr0ttg"]
+[gd_scene load_steps=65 format=3 uid="uid://brnx87ywr0ttg"]
 
 [ext_resource type="Texture2D" uid="uid://de5li8orbo4ax" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Down-Sheet.png" id="1_g7mtp"]
 [ext_resource type="Script" uid="uid://dp7h1hdpdsmuf" path="res://Scripts/PlayerWithSpawn.cs" id="1_l525f"]
@@ -13,6 +13,7 @@
 [ext_resource type="AudioStream" uid="uid://occgcet8e8wl" path="res://Assets/sounds/walking-on-a-gravel-169409.mp3" id="11_l525f"]
 [ext_resource type="AudioStream" uid="uid://by4inw2egcfy" path="res://Assets/sounds/running-on-gravel-301880.mp3" id="12_xiiwf"]
 [ext_resource type="Script" uid="uid://bpdqriqvh4i41" path="res://Scripts/CameraController.cs" id="13_xiiwf"]
+[ext_resource type="PackedScene" uid="uid://c5qkdysw0iu4n" path="res://Scenes/HUD.tscn" id="14_wmpyy"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l6lyh"]
 atlas = ExtResource("1_g7mtp")
@@ -426,3 +427,5 @@ limit_enabled = false
 limit_smoothed = true
 script = ExtResource("13_xiiwf")
 PlayerPath = NodePath("..")
+
+[node name="HUD" parent="." instance=ExtResource("14_wmpyy")]
