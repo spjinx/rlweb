@@ -1,11 +1,14 @@
 // Player.cs
-// Complete C# player script with movement, stamina, animations, and dungeon spawning
-
 using Godot;
 using System;
 
 public partial class PlayerWithSpawn : CharacterBody2D
 {
+	// Define the signal. Note: It must end with 'EventHandler' in C#
+	[Signal]
+	public delegate void StaminaChangedEventHandler(float currentStamina, float maxStamina);
+	// ------------------------
+
 	[ExportGroup("Node References")]
 	[Export] public AnimatedSprite2D Sprite { get; set; }
 	[Export] public AudioStreamPlayer2D WalkSound { get; set; }
@@ -26,7 +29,7 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	[Export] public float RunStepDelay { get; set; } = 0.20f;
 
 	[ExportGroup("Dungeon Spawning")]
-	[Export] public NodePath DungeonPath { get; set; }  // Path to RoomDungeon node
+	[Export] public NodePath DungeonPath { get; set; }
 	[Export] public int SpawnRoomIndex { get; set; } = 0;
 	[Export] public bool SpawnOnReady { get; set; } = true;
 
@@ -36,38 +39,29 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	private float stepTimer = 0.0f;
 	private float runToWalkTimer = 0.0f;
-	private float runToWalkDelay = 0.2f;
+	// Unused in provided code, but kept for compatibility
+	private float runToWalkDelay = 0.2f; 
 
 	private RoomDungeon dungeon;
 	private string lastDirection = "down";
 
 	public override void _Ready()
 	{
-		// Initialize stamina
 		stamina = MaxStamina;
+		
+		// Emit once at start so HUD syncs immediately
+		EmitSignal(SignalName.StaminaChanged, stamina, MaxStamina);
+		// ---------------------
 
-		// Get node references if not set in inspector
-		if (Sprite == null)
-			Sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
-		if (WalkSound == null)
-			WalkSound = GetNode<AudioStreamPlayer2D>("WalkSound");
-		if (RunSound == null)
-			RunSound = GetNode<AudioStreamPlayer2D>("RunSound");
+		if (Sprite == null) Sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		if (WalkSound == null) WalkSound = GetNode<AudioStreamPlayer2D>("WalkSound");
+		if (RunSound == null) RunSound = GetNode<AudioStreamPlayer2D>("RunSound");
 
-		// Find and spawn in dungeon if configured
 		if (SpawnOnReady && DungeonPath != null && !string.IsNullOrEmpty(DungeonPath.ToString()))
 		{
 			dungeon = GetNode<RoomDungeon>(DungeonPath);
-
-			if (dungeon != null)
-			{
-				// Wait for dungeon to generate
-				CallDeferred(nameof(SpawnInDungeon), SpawnRoomIndex);
-			}
-			else
-			{
-				GD.PushWarning($"Player: Could not find dungeon at path: {DungeonPath}");
-			}
+			if (dungeon != null) CallDeferred(nameof(SpawnInDungeon), SpawnRoomIndex);
+			else GD.PushWarning($"Player: Could not find dungeon at path: {DungeonPath}");
 		}
 	}
 
@@ -80,50 +74,28 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		UpdateStamina(dt);
 	}
 
-	/// <summary>
-	/// Spawn player at a random floor position in specified room
-	/// </summary>
 	public void SpawnInDungeon(int roomIndex = -1)
 	{
-		if (dungeon == null)
-		{
-			GD.PushError("Player: No dungeon reference set");
-			return;
-		}
-
+		if (dungeon == null) return;
 		var rooms = dungeon.GetRooms();
-		if (rooms == null || rooms.Count == 0)
-		{
-			GD.PushError("Player: No rooms in dungeon");
-			return;
-		}
+		if (rooms == null || rooms.Count == 0) return;
 
-		// Use specified room or default SpawnRoomIndex
-		if (roomIndex < 0)
-			roomIndex = SpawnRoomIndex;
-
+		if (roomIndex < 0) roomIndex = SpawnRoomIndex;
 		roomIndex = Math.Clamp(roomIndex, 0, rooms.Count - 1);
 
-		// Get random floor tile in room
 		Vector2I spawnTile = dungeon.GetRandomFloorInRoom(roomIndex, 2);
 		Vector2 spawnPos = dungeon.Ground.MapToLocal(spawnTile);
 
 		GlobalPosition = spawnPos;
-		GD.Print($"Player spawned at {spawnPos} in room {roomIndex}");
 	}
 
 	private void HandleInput()
 	{
 		Vector2 inputVelocity = Vector2.Zero;
-
-		if (Input.IsActionPressed("ui_left"))
-			inputVelocity.X -= 1;
-		if (Input.IsActionPressed("ui_right"))
-			inputVelocity.X += 1;
-		if (Input.IsActionPressed("ui_up"))
-			inputVelocity.Y -= 1;
-		if (Input.IsActionPressed("ui_down"))
-			inputVelocity.Y += 1;
+		if (Input.IsActionPressed("ui_left")) inputVelocity.X -= 1;
+		if (Input.IsActionPressed("ui_right")) inputVelocity.X += 1;
+		if (Input.IsActionPressed("ui_up")) inputVelocity.Y -= 1;
+		if (Input.IsActionPressed("ui_down")) inputVelocity.Y += 1;
 
 		Velocity = inputVelocity.Normalized();
 
@@ -135,21 +107,18 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	private void MoveAndAnimate(float delta)
 	{
-		// This logic is simpler now. If isRunning is true, use SpeedRun.
-		// If isRunning is false (by choice OR force), it uses SpeedWalk.
 		float currentSpeed = isRunning ? SpeedRun : SpeedWalk;
 		Velocity *= currentSpeed;
 		MoveAndSlide();
 
-		if (Velocity == Vector2.Zero)
-			PlayIdleAnimation();
-		else
-			PlayMovementAnimation();
+		if (Velocity == Vector2.Zero) PlayIdleAnimation();
+		else PlayMovementAnimation();
 	}
 
 	private void UpdateStamina(float delta)
 	{
-		// Check if we are running and moving
+		float previousStamina = stamina;
+
 		if (isRunning && Velocity != Vector2.Zero)
 		{
 			canRun = true;
@@ -158,13 +127,12 @@ public partial class PlayerWithSpawn : CharacterBody2D
 			if (stamina <= 0)
 			{
 				stamina = 0;
-				isRunning = false; // Force stop running
-				canRun = false;    // CRITICAL: Prevent running until stamina recovers
+				isRunning = false;
+				canRun = false;
 			}
 		}
 		else
 		{
-			// This 'else' block now handles recharging
 			stamina += StaminaRechargeRate * delta;
 			if (stamina > MaxStamina)
 				stamina = MaxStamina;
@@ -172,29 +140,28 @@ public partial class PlayerWithSpawn : CharacterBody2D
 			if (!canRun && stamina > StaminaRechargeThreshold)
 				canRun = true;
 		}
+
+		// --- ADD THIS BLOCK ---
+		// Only emit signal if value actually changed to save performance
+		if (Math.Abs(stamina - previousStamina) > 0.01f)
+		{
+			EmitSignal(SignalName.StaminaChanged, stamina, MaxStamina);
+		}
+		// ----------------------
 	}
 
 	private void PlayIdleAnimation()
 	{
 		string dir = GetDirectionName();
-		switch (dir)
-		{
-			case "up":
-				Sprite.Play("idle_up");
-				break;
-			case "down":
-				Sprite.Play("idle_down");
-				break;
-			case "side":
-				Sprite.Play("idle_side");
-				// Keeps facing the same way as before
-				break;
-		}
+		string anim = "idle_" + dir;
+		// Simple safety check
+		if(Sprite.SpriteFrames.HasAnimation(anim)) 
+			Sprite.Play(anim);
 	}
 
 	private void PlayMovementAnimation()
 	{
-		string prefix = (isRunning || runToWalkTimer > 0) ? "run" : "walk";
+		string prefix = (isRunning) ? "run" : "walk";
 		string dir = GetDirectionName();
 		Sprite.Play($"{prefix}_{dir}");
 
@@ -204,21 +171,12 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	private string GetDirectionName()
 	{
-		// Check for movement first
-		if (Velocity.LengthSquared() == 0)
-		{
-			// If no movement, try to use the last known direction from sprite
-			return "down"; // Default idle direction
-		}
+		if (Velocity.LengthSquared() == 0) return "down";
 
-		// If moving, calculate direction
 		string direction;
-		if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y))
-			direction = "side";
-		else if (Velocity.Y < 0)
-			direction = "up";
-		else
-			direction = "down";
+		if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y)) direction = "side";
+		else if (Velocity.Y < 0) direction = "up";
+		else direction = "down";
 
 		lastDirection = direction;
 		return direction;
@@ -227,8 +185,6 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	private void HandleFootsteps(float delta)
 	{
 		stepTimer -= delta;
-
-		// No movement → stop sounds
 		if (Velocity == Vector2.Zero)
 		{
 			WalkSound.Stop();
@@ -237,7 +193,6 @@ public partial class PlayerWithSpawn : CharacterBody2D
 			return;
 		}
 
-		// Running footsteps
 		if (isRunning)
 		{
 			if (stepTimer <= 0)
@@ -248,28 +203,10 @@ public partial class PlayerWithSpawn : CharacterBody2D
 			return;
 		}
 
-		// Walking footsteps
 		if (stepTimer <= 0)
 		{
 			WalkSound.Play();
 			stepTimer = WalkStepDelay;
 		}
 	}
-
-	// ------------------------------------------------------
-	// Marker function so enemies can identify this as Player
-	// ------------------------------------------------------
-	public void PlayerMarker()
-	{
-		// Empty marker method
-	}
-
-	// ------------------------------------------------------
-	// Public getters for stamina (useful for UI)
-	// ------------------------------------------------------
-	public float GetStamina() => stamina;
-	public float GetMaxStamina() => MaxStamina;
-	public bool IsRunning() => isRunning;
-	public bool CanRun() => canRun;
-	public float GetStaminaPercent() => stamina / MaxStamina;
 }
