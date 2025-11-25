@@ -1,41 +1,59 @@
-[gd_scene load_steps=8 format=3 uid="uid://c5qkdysw0iu4n"]
+[gd_scene load_steps=10 format=3 uid="uid://c5qkdysw0iu4n"]
 
 [ext_resource type="Texture2D" uid="uid://darfhvwe2vex0" path="res://Assets/Health&Stamina/Red/BorderBG.png" id="1_jo1ms"]
 [ext_resource type="Script" uid="uid://btvb0souhpkpd" path="res://Scenes/hud.gd" id="1_psnte"]
 [ext_resource type="Texture2D" uid="uid://1l5bot6d5jw1" path="res://Assets/Health&Stamina/Red/Colors.png" id="2_psnte"]
+[ext_resource type="Texture2D" uid="uid://b5k4hlclf6do" path="res://Assets/Health&Stamina/Red/Border.png" id="4_s3jbq"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_s3jbq"]
 atlas = ExtResource("1_jo1ms")
-region = Rect2(98, 386, 44, 2)
+region = Rect2(98, 233, 44, 2)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_c3eba"]
 atlas = ExtResource("2_psnte")
-region = Rect2(98, 386, 44, 2)
+region = Rect2(98, 233, 44, 2)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_psnte"]
 atlas = ExtResource("1_jo1ms")
-region = Rect2(98, 382, 44, 3)
+region = Rect2(98, 229, 44, 2)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_g8s2e"]
 atlas = ExtResource("2_psnte")
-region = Rect2(98, 382, 44, 3)
+region = Rect2(98, 229, 44, 2)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t385i"]
+atlas = ExtResource("4_s3jbq")
+region = Rect2(96, 380, 48, 10)
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_psnte")
 
 [node name="StaminaBar" type="TextureProgressBar" parent="."]
-offset_right = 44.0
-offset_bottom = 2.0
+offset_left = 30.0
+offset_top = 48.999996
+offset_right = 74.0
+offset_bottom = 50.999996
+scale = Vector2(5.6708713, 6.4655514)
 value = 100.0
 texture_under = SubResource("AtlasTexture_s3jbq")
 texture_progress = SubResource("AtlasTexture_c3eba")
 
 [node name="HealthBar" type="TextureProgressBar" parent="."]
-offset_top = 3.0
-offset_right = 44.0
-offset_bottom = 6.0
-scale = Vector2(1.1600325, 1.6973922)
+offset_left = 30.000002
+offset_top = 23.0
+offset_right = 74.0
+offset_bottom = 26.0
+scale = Vector2(5.69585, 9.664667)
+pivot_offset = Vector2(-0.03274393, 0)
 step = 17.5
 value = 100.0
 texture_under = SubResource("AtlasTexture_psnte")
 texture_progress = SubResource("AtlasTexture_g8s2e")
+
+[node name="TextureRect" type="TextureRect" parent="."]
+offset_left = 19.0
+offset_top = 10.0
+offset_right = 117.0
+offset_bottom = 68.0
+scale = Vector2(2.769686, 1.118077)
+texture = SubResource("AtlasTexture_t385i")
