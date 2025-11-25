@@ -1,4 +1,4 @@
-sdaw# scripts/StartScreen.gd
+# scripts/StartScreen.gd
 # Main menu scene - transitions to game scene when Start is clicked
 
 extends Control

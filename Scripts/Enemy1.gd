@@ -6,6 +6,9 @@ var dead = false
 var player_in_area = false
 var player
 
+@onready var alert_sound: AudioStreamPlayer2D = $Goblin_Alert
+@onready var death_sound: AudioStreamPlayer2D = $Goblin_Death
+
 func _ready():
 	dead = false
 
@@ -38,6 +41,7 @@ func _on_detection_area_body_entered(body: Node2D) -> void:
 	if body.is_in_group('player'): # must include "player" function on player script
 		player_in_area = true
 		player = body
+		alert_sound.play()
 
 func _on_detection_area_body_exited(body: Node2D) -> void:
 	if body.is_in_group('player'):
@@ -60,6 +64,7 @@ func take_damage(damage):
 func death():
 	dead = true
 	$AnimatedSprite2D.play("death")
+	death_sound.play()
 	await get_tree().create_timer(1).timeout
 	queue_free()
 		
