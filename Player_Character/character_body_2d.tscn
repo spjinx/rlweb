@@ -1,4 +1,4 @@
-[gd_scene load_steps=65 format=3 uid="uid://brnx87ywr0ttg"]
+[gd_scene load_steps=66 format=3 uid="uid://brnx87ywr0ttg"]
 
 [ext_resource type="Texture2D" uid="uid://de5li8orbo4ax" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Down-Sheet.png" id="1_g7mtp"]
 [ext_resource type="Script" uid="uid://dp7h1hdpdsmuf" path="res://Scripts/PlayerWithSpawn.cs" id="1_l525f"]
@@ -403,6 +403,8 @@ animations = [{
 radius = 8.0
 height = 28.0
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_wmpyy"]
+
 [node name="CharacterBody2D" type="CharacterBody2D"]
 script = ExtResource("1_l525f")
 
@@ -429,3 +431,8 @@ script = ExtResource("13_xiiwf")
 PlayerPath = NodePath("..")
 
 [node name="HUD" parent="." instance=ExtResource("14_wmpyy")]
+
+[node name="Hurtbox" type="Area2D" parent="."]
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CapsuleShape2D_wmpyy")

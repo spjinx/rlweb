@@ -10,6 +10,7 @@ var player
 @onready var death_sound: AudioStreamPlayer2D = $Goblin_Death
 
 func _ready():
+	add_to_group("Enemy") 
 	dead = false
 
 

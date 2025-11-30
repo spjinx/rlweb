@@ -27,7 +27,7 @@ PlayerScene = ExtResource("2_iugiq")
 
 [node name="Node2D (Actors)" type="Node2D" parent="."]
 
-[node name="Node2D (Enemies)" type="Node2D" parent="Node2D (Actors)"]
+[node name="Node2D (Enemies)" type="Node2D" parent="Node2D (Actors)" groups=["Enemy"]]
 
 [node name="Skeleton_Alert" type="AudioStreamPlayer2D" parent="Node2D (Actors)/Node2D (Enemies)"]
 stream = ExtResource("4_ibe11")

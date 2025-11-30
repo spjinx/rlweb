@@ -176,7 +176,7 @@ shape = SubResource("CircleShape2D_vwcgd")
 [node name="Skeleton_Death" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("5_dpycx")
 
-[node name="Skeleton_Alert" type="AudioStreamPlayer2D" parent="."]
+[node name="Skeleton_Alert" type="AudioStreamPlayer2D" parent="." groups=["Enemy"]]
 stream = ExtResource("6_dpycx")
 
 [connection signal="body_entered" from="hitbox" to="." method="_on_hitbox_body_entered"]
