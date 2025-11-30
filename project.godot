@@ -27,6 +27,10 @@ window/stretch/mode="canvas_items"
 
 project/assembly_name="WebRogue"
 
+[global_group]
+
+Enemy=""
+
 [input]
 
 ui_left={

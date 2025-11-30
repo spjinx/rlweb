@@ -146,7 +146,7 @@ radius = 6.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_iyinq"]
 radius = 40.04997
 
-[node name="Enemy 1" type="CharacterBody2D"]
+[node name="Enemy 1" type="CharacterBody2D" groups=["Enemy"]]
 script = ExtResource("1_mne56")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

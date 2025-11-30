@@ -21,6 +21,7 @@ var cohesion_radius = 150
 
 func _ready():
 	dead = false
+	add_to_group("Enemy") 
 	add_to_group(flock_group)
 
 func _physics_process(delta):
