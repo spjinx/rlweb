@@ -51,14 +51,14 @@ func _on_detection_area_body_exited(body: Node2D) -> void:
 
 
 # Hit-box and killing enemy
-func _on_hitbox_to_kill_enemy_body_entered(body: Node2D) -> void:
-	var damage
-	if body.is_in_group("player"):
-		damage = 50
+func _on_hitbox_to_kill_enemy_area_entered(area: Area2D) -> void:
+	if area.is_in_group("player_attack"):
+		var damage := 50
 		take_damage(damage)
 		
 func take_damage(damage):
 	health = health - damage
+	print("Enemy1 TOOK DAMAGE: %s | Health = %s" % [damage, health])
 	if health <= 0 and !dead:
 		death()
 		

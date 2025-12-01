@@ -12,11 +12,15 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	[Export] public float MaxHealth { get; set; } = 100f;
 	private float currentHealth;
 
-	// Hurtbox Area2D reference
+	// Combat (Hurtbox + Attack)
 	[ExportGroup("Combat")]
 	[Export] public Area2D Hurtbox { get; set; }
+	[Export] public Area2D AttackHitbox { get; set; }
 
-	// 1. DEFINE THE SIGNAL
+	[Export] public float AttackDuration { get; set; } = 0.2f;  // how long hitbox is active
+	[Export] public float AttackCooldown { get; set; } = 0.4f;  // delay between attacks
+
+	// STAMINA SIGNAL
 	[Signal]
 	public delegate void StaminaChangedEventHandler(float currentStamina, float maxStamina);
 
@@ -52,17 +56,19 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	private float runToWalkTimer = 0.0f;
 	private RoomDungeon dungeon;
 	private string lastDirection = "down";
-	
+
+	// Damage cooldown (i-frames)
 	private bool canTakeDamage = true;
-	private float damageCooldown = 0.5f; // half a second of invincibility
+	private float damageCooldown = 0.5f;
 	private float damageCooldownTimer = 0f;
 
+	// Attack state
+	private bool isAttacking = false;
+	private float attackCooldownTimer = 0f;
 
 	public override void _Ready()
 	{
 		stamina = MaxStamina;
-
-		// Sync HUD stamina
 		EmitSignal(SignalName.StaminaChanged, stamina, MaxStamina);
 
 		if (Sprite == null) Sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
@@ -81,6 +87,17 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		if (Hurtbox != null)
 			Hurtbox.BodyEntered += OnHurtboxBodyEntered;
 
+		// Auto-find AttackHitbox if not set in inspector
+		if (AttackHitbox == null)
+			AttackHitbox = GetNode<Area2D>("AttackHitbox");
+
+		// Disable attack hitbox by default
+		if (AttackHitbox != null)
+		{
+			AttackHitbox.Monitoring = false;
+			AttackHitbox.AddToGroup("player_attack");
+		}
+
 		if (SpawnOnReady && DungeonPath != null && !string.IsNullOrEmpty(DungeonPath.ToString()))
 		{
 			dungeon = GetNode<RoomDungeon>(DungeonPath);
@@ -91,22 +108,31 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	public override void _Process(double delta)
 	{
 		float dt = (float)delta;
+
 		HandleInput();
 		MoveAndAnimate(dt);
 		HandleFootsteps(dt);
 		UpdateStamina(dt);
-		
+
+		// Attack cooldown timer
+		if (attackCooldownTimer > 0f)
+		{
+			attackCooldownTimer -= dt;
+			if (attackCooldownTimer < 0f)
+				attackCooldownTimer = 0f;
+		}
+
+		// Damage cooldown / i-frames
 		if (!canTakeDamage)
 		{
-			damageCooldownTimer -= (float)delta;
-			if (damageCooldownTimer <= 0)
+			damageCooldownTimer -= dt;
+			if (damageCooldownTimer <= 0f)
 			{
 				canTakeDamage = true;
 				Sprite.Modulate = Colors.White; // reset sprite color
 			}
 		}
 	}
-
 
 	public void SpawnInDungeon(int roomIndex = -1)
 	{
@@ -125,21 +151,38 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	private void HandleInput()
 	{
 		Vector2 inputVelocity = Vector2.Zero;
-		if (Input.IsActionPressed("ui_left")) inputVelocity.X -= 1;
-		if (Input.IsActionPressed("ui_right")) inputVelocity.X += 1;
-		if (Input.IsActionPressed("ui_up")) inputVelocity.Y -= 1;
-		if (Input.IsActionPressed("ui_down")) inputVelocity.Y += 1;
+
+		// If attacking, ignore movement input
+		if (!isAttacking)
+		{
+			if (Input.IsActionPressed("ui_left")) inputVelocity.X -= 1;
+			if (Input.IsActionPressed("ui_right")) inputVelocity.X += 1;
+			if (Input.IsActionPressed("ui_up")) inputVelocity.Y -= 1;
+			if (Input.IsActionPressed("ui_down")) inputVelocity.Y += 1;
+		}
 
 		Velocity = inputVelocity.Normalized();
 
-		if (Input.IsActionPressed("run") && stamina > 0 && canRun)
+		if (Input.IsActionPressed("run") && stamina > 0 && canRun && !isAttacking)
 			isRunning = true;
 		else
 			isRunning = false;
+
+		// Attack input
+		if (Input.IsActionJustPressed("attack"))
+			TryAttack();
 	}
 
 	private void MoveAndAnimate(float delta)
 	{
+		// If attacking, freeze movement and let attack animation play
+		if (isAttacking)
+		{
+			Velocity = Vector2.Zero;
+			MoveAndSlide();
+			return;
+		}
+
 		float currentSpeed = isRunning ? SpeedRun : SpeedWalk;
 		Velocity *= currentSpeed;
 		MoveAndSlide();
@@ -171,7 +214,6 @@ public partial class PlayerWithSpawn : CharacterBody2D
 			if (!canRun && stamina > StaminaRechargeThreshold) canRun = true;
 		}
 
-		// Only emit if changed to save performance
 		if (Math.Abs(stamina - previousStamina) > 0.01f)
 		{
 			EmitSignal(SignalName.StaminaChanged, stamina, MaxStamina);
@@ -180,6 +222,8 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	private void PlayIdleAnimation()
 	{
+		if (isAttacking) return; // don't override swing
+
 		string dir = GetDirectionName();
 		string anim = $"idle_{dir}";
 		if (Sprite.SpriteFrames.HasAnimation(anim)) Sprite.Play(anim);
@@ -187,6 +231,8 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	private void PlayMovementAnimation()
 	{
+		if (isAttacking) return; // don't override swing
+
 		string prefix = (isRunning) ? "run" : "walk";
 		string dir = GetDirectionName();
 		string anim = $"{prefix}_{dir}";
@@ -198,15 +244,40 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	private string GetDirectionName()
 	{
-		if (Velocity.LengthSquared() == 0) return "down";
-		if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y)) return "side";
-		if (Velocity.Y < 0) return "up";
-		lastDirection = "down";
-		return "down";
+		// If standing still, keep the last direction
+		if (Velocity.LengthSquared() == 0)
+			return lastDirection;
+
+		// Horizontal movement
+		if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y))
+		{
+			lastDirection = "side";
+			return "side";
+		}
+
+		// Up/down movement
+		if (Velocity.Y < 0)
+		{
+			lastDirection = "up";
+			return "up";
+		}
+		else
+		{
+			lastDirection = "down";
+			return "down";
+		}
 	}
 
 	private void HandleFootsteps(float delta)
 	{
+		if (isAttacking)
+		{
+			// No footsteps while swinging
+			WalkSound.Stop();
+			RunSound.Stop();
+			return;
+		}
+
 		stepTimer -= delta;
 		if (Velocity == Vector2.Zero)
 		{
@@ -235,7 +306,7 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	{
 		if (body.IsInGroup("Enemy"))
 		{
-			TakeDamage(30); // tweak damage here
+			TakeDamage(30);
 		}
 	}
 
@@ -257,21 +328,67 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 		if (currentHealth <= 0)
 			Die();
-		Sprite.Modulate = new Color(1, 1, 1, 0.5f); // transparent white
-	}
 
+		// Flash on hit
+		Sprite.Modulate = new Color(1, 1, 1, 0.5f);
+	}
 
 	private async void Die()
 	{
-	GD.Print("PLAYER DIED!");
+		GD.Print("PLAYER DIED!");
 
-	// Wait 1 second
-	await ToSignal(GetTree().CreateTimer(1.0f), "timeout");
+		// Wait 1 second
+		await ToSignal(GetTree().CreateTimer(1.0f), "timeout");
 
-	// Load start screen
-	GetTree().ChangeSceneToFile("res://Scene/start_screen.tscn");
+		// Load start screen
+		GetTree().ChangeSceneToFile("res://Scene/start_screen.tscn");
 	}
 
-	
+	// ----------------- ATTACK LOGIC -----------------
+
+	private void TryAttack()
+	{
+		if (isAttacking)
+			return;
+
+		if (attackCooldownTimer > 0f)
+			return;
+
+		_ = DoAttack(); // fire-and-forget async Task
+	}
+
+	private async System.Threading.Tasks.Task DoAttack()
+	{
+		if (AttackHitbox == null)
+			return;
+
+		isAttacking = true;
+		attackCooldownTimer = AttackCooldown;
+
+		// Enable attack hitbox
+		AttackHitbox.Monitoring = true;
+
+		// Play swing animation based on direction:
+		// EXPECTED animation names: swing_up, swing_down, swing_side
+		string dir = GetDirectionName();
+		string attackAnim = $"swing_{dir}";
+
+		if (Sprite.SpriteFrames.HasAnimation(attackAnim))
+		{
+			Sprite.Play(attackAnim);
+
+			// Wait until the animation finishes
+			await ToSignal(Sprite, "animation_finished");
+		}
+		else
+		{
+			// Fallback: just use a timer if animation missing
+			await ToSignal(GetTree().CreateTimer(AttackDuration), "timeout");
+		}
+
+		// Turn off hitbox and end attack
+		AttackHitbox.Monitoring = false;
+		isAttacking = false;
+	}
 
 }

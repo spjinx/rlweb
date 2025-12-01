@@ -30,6 +30,7 @@ project/assembly_name="WebRogue"
 [global_group]
 
 Enemy=""
+player_attack=""
 
 [input]
 
