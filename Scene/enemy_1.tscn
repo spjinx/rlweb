@@ -181,6 +181,6 @@ stream = ExtResource("5_fbnfm")
 [node name="Goblin_Death" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("6_1xs3l")
 
-[connection signal="body_entered" from="hitbox_to_kill_enemy" to="." method="_on_hitbox_to_kill_enemy_body_entered"]
+[connection signal="area_entered" from="hitbox_to_kill_enemy" to="." method="_on_hitbox_to_kill_enemy_area_entered"]
 [connection signal="body_entered" from="Detection_area" to="." method="_on_detection_area_body_entered"]
 [connection signal="body_exited" from="Detection_area" to="." method="_on_detection_area_body_exited"]
