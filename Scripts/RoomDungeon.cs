@@ -43,9 +43,9 @@ public partial class RoomDungeon : Node2D
 	[Export] public int WallSourceId { get; set; } = 1;
 
 	// Outer corners
-	[Export] public Vector2I OuterTopLeft     { get; set; } = new Vector2I(1, 13);
+	[Export] public Vector2I OuterTopLeft     { get; set; } = new Vector2I(4, 13);
 	[Export] public Vector2I TopEdge          { get; set; } = new Vector2I(2, 13);
-	[Export] public Vector2I OuterTopRight    { get; set; } = new Vector2I(4, 13);
+	[Export] public Vector2I OuterTopRight    { get; set; } = new Vector2I(1, 13);
 
 	// Sides / fill
 	[Export] public Vector2I LeftEdge         { get; set; } = new Vector2I(5, 2);

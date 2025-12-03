@@ -1,9 +1,9 @@
 [gd_scene load_steps=8 format=3 uid="uid://22k1uqgttwip"]
 
-[ext_resource type="TileSet" uid="uid://bnabe4vimwad6" path="res://Tileset.tres" id="1_l4dxd"]
+[ext_resource type="TileSet" uid="uid://dsbd3coynnio8" path="res://Tileset.tres" id="1_l4dxd"]
 [ext_resource type="Texture2D" uid="uid://ferryub6cg0n" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Environment/Tilesets/Wall_Tiles.png" id="3_g2keh"]
 [ext_resource type="Texture2D" uid="uid://m3nllhd6iqn6" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Environment/Tilesets/Wall_Variations.png" id="4_c6w16"]
-[ext_resource type="Script" uid="uid://sd6lwilbumce" path="res://RoomDungeon.cs" id="6_4db81"]
+[ext_resource type="Script" uid="uid://sd6lwilbumce" path="res://Scripts/RoomDungeon.cs" id="6_4db81"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g2keh"]
 texture = ExtResource("3_g2keh")
@@ -215,6 +215,7 @@ sources/1 = SubResource("TileSetAtlasSource_g2keh")
 script = ExtResource("6_4db81")
 GroundMapPath = NodePath("ground")
 WallsMapPath = NodePath("cliffs")
+WallThickness = 200
 
 [node name="cliffs" type="TileMap" parent="."]
 tile_set = SubResource("TileSet_l4dxd")
