@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://dl2wuiv8f81v4"]
+[gd_scene load_steps=12 format=3 uid="uid://dl2wuiv8f81v4"]
 
 [ext_resource type="PackedScene" uid="uid://kpgdk3w4v0je" path="res://Scene/enemy_1.tscn" id="1_br6le"]
 [ext_resource type="PackedScene" uid="uid://22k1uqgttwip" path="res://Scripts/terrainGenTest.tscn" id="1_qp3b2"]
@@ -9,6 +9,7 @@
 [ext_resource type="FontFile" uid="uid://qwkp3gr52jc3" path="res://Assets/UI/fonts/slkscr.ttf" id="5_ibe11"]
 [ext_resource type="PackedScene" uid="uid://dm48bewco2ts3" path="res://Scene/enemy_2.tscn" id="6_yvtsu"]
 [ext_resource type="Script" uid="uid://y5snccvb5ci2" path="res://Scripts/ItemSpawner.cs" id="9_g2dw7"]
+[ext_resource type="PackedScene" uid="uid://bq10ruhidpdjg" path="res://HealthPotion.tscn" id="10_qmhji"]
 
 [sub_resource type="GDScript" id="GDScript_wkprw"]
 script/source = "extends CanvasLayer
@@ -80,5 +81,7 @@ Enemy2Scene = ExtResource("6_yvtsu")
 
 [node name="ItemSpawner" type="Node2D" parent="."]
 script = ExtResource("9_g2dw7")
+DungeonPath = NodePath("../World")
+ItemScenes = Array[PackedScene]([ExtResource("10_qmhji")])
 
 [connection signal="pressed" from="CanvasLayer (UI)/Control/Button" to="CanvasLayer (UI)" method="_on_button_pressed"]
