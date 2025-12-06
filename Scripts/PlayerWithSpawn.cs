@@ -332,6 +332,24 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		// Flash on hit
 		Sprite.Modulate = new Color(1, 1, 1, 0.5f);
 	}
+// Add this getter if you want to check health from other scripts
+	public float GetHealth() => currentHealth;
+
+	public void Heal(float amount)
+	{
+		// Don't heal if already dead
+		if (currentHealth <= 0) return;
+	 	currentHealth += amount;
+		// Clamp to MaxHealth so we don't go over 100%
+		if (currentHealth > MaxHealth)
+			currentHealth = MaxHealth;
+		GD.Print($"PLAYER HEALED: {amount} | Health = {currentHealth}");
+		// Update UI
+		EmitSignal(SignalName.HealthChanged, currentHealth, MaxHealth);
+		// Optional: Add a visual flash (e.g., Green)
+		Sprite.Modulate = new Color(0.5f, 1f, 0.5f, 1f); 
+		GetTree().CreateTimer(0.2f).Timeout += () => Sprite.Modulate = Colors.White;
+	}
 
 	private async void Die()
 	{
