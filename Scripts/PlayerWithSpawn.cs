@@ -334,6 +334,8 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	}
 // Add this getter if you want to check health from other scripts
 	public float GetHealth() => currentHealth;
+	// Add this helper method so the HUD can read the max health
+	public float GetMaxHealth() => MaxHealth;
 
 	public void Heal(float amount)
 	{
