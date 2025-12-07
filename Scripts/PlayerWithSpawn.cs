@@ -410,5 +410,16 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		AttackHitbox.Monitoring = false;
 		isAttacking = false;
 	}
+	
+		public float GetHealth()
+	{
+		return currentHealth;
+	}
+
+	public float GetMaxHealth()
+	{
+		return MaxHealth;
+	}
+
 
 }
