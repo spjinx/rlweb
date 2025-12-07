@@ -1,0 +1,21 @@
+[gd_scene load_steps=5 format=3 uid="uid://bq10ruhidpdjg"]
+
+[ext_resource type="Texture2D" uid="uid://pc48mkaeigrj" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Environment/Props/Static/Farm.png" id="1_qn4rg"]
+[ext_resource type="Script" uid="uid://diuens407vfm5" path="res://Scripts/HealthPotion.cs" id="1_tag8b"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tag8b"]
+atlas = ExtResource("1_qn4rg")
+region = Rect2(17, 48, 14, 16)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_gb5xv"]
+radius = 9.0
+
+[node name="Area2D" type="Area2D"]
+script = ExtResource("1_tag8b")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("AtlasTexture_tag8b")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 1)
+shape = SubResource("CircleShape2D_gb5xv")
