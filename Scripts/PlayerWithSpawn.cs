@@ -411,12 +411,12 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		isAttacking = false;
 	}
 	
-		public float GetHealth()
+		public float GetHealth2()
 	{
 		return currentHealth;
 	}
 
-	public float GetMaxHealth()
+	public float GetMaxHealth2()
 	{
 		return MaxHealth;
 	}

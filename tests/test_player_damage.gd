@@ -37,7 +37,7 @@ func test_player_takes_damage() -> bool:
 	player.TakeDamage(30.0)
 
 	var res := assert_equal(
-		player.GetHealth(),
+		player.GetHealth2(),
 		start_health - 30.0,
 		"Player should lose 30 HP from one hit"
 	)
@@ -60,7 +60,7 @@ func test_player_iframes() -> bool:
 	player.TakeDamage(30.0)
 
 	var expected = start_health - 30.0
-	var actual = player.GetHealth()
+	var actual = player.GetHealth2()
 
 	var res := assert_equal(
 		actual,
