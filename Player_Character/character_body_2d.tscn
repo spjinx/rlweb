@@ -1,4 +1,4 @@
-[gd_scene load_steps=94 format=3 uid="uid://brnx87ywr0ttg"]
+[gd_scene load_steps=97 format=3 uid="uid://brnx87ywr0ttg"]
 
 [ext_resource type="Texture2D" uid="uid://de5li8orbo4ax" path="res://Assets/Pixel Crawler - Free Pack 2.0.4/Pixel Crawler - Free Pack/Entities/Characters/Body_A/Animations/Idle_Base/Idle_Down-Sheet.png" id="1_g7mtp"]
 [ext_resource type="Script" uid="uid://dp7h1hdpdsmuf" path="res://Scripts/PlayerWithSpawn.cs" id="1_l525f"]
@@ -17,6 +17,8 @@
 [ext_resource type="AudioStream" uid="uid://by4inw2egcfy" path="res://Assets/sounds/running-on-gravel-301880.mp3" id="12_xiiwf"]
 [ext_resource type="Script" uid="uid://bpdqriqvh4i41" path="res://Scripts/CameraController.cs" id="13_xiiwf"]
 [ext_resource type="PackedScene" uid="uid://c5qkdysw0iu4n" path="res://Scenes/HUD.tscn" id="14_wmpyy"]
+[ext_resource type="Shader" uid="uid://pjeu235hdlxi" path="res://Scripts/post_process.gdshader" id="17_ntnaw"]
+[ext_resource type="Script" uid="uid://cibdsi3d3orjl" path="res://Scripts/PostProcess.cs" id="18_1ldn1"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l6lyh"]
 atlas = ExtResource("1_g7mtp")
@@ -586,16 +588,32 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g7mtp"]
-radius = 8.0
+radius = 7.0
 height = 28.0
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ov3sd"]
+shader = ExtResource("17_ntnaw")
+shader_parameter/vignette_intensity = 0.5
+shader_parameter/vignette_smoothness = 0.5
+shader_parameter/contrast = 1.2
+shader_parameter/saturation = 0.85
+shader_parameter/brightness = -0.1
+shader_parameter/fog_intensity = 0.15
+shader_parameter/fog_color = Color(0.1, 0.12, 0.15, 1)
+shader_parameter/grain_amount = 0.03
+shader_parameter/grain_speed = 1.0
+shader_parameter/aberration_amount = 0.002
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_wmpyy"]
+radius = 9.0
+height = 26.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nl3p3"]
-radius = 19.026299
+radius = 31.0
 
 [node name="CharacterBody2D" type="CharacterBody2D"]
 script = ExtResource("1_l525f")
+AttackDashSpeed = 700.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(1, -1)
@@ -605,6 +623,7 @@ frame = 7
 frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, 1)
 shape = SubResource("CapsuleShape2D_g7mtp")
 
 [node name="WalkSound" type="AudioStreamPlayer2D" parent="."]
@@ -619,11 +638,33 @@ limit_smoothed = true
 script = ExtResource("13_xiiwf")
 PlayerPath = NodePath("..")
 
+[node name="ColorRect" type="ColorRect" parent="Camera2D"]
+material = SubResource("ShaderMaterial_ov3sd")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -0.1
+offset_top = -0.1
+offset_right = 199.9
+offset_bottom = 199.9
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.1, 1.1)
+mouse_filter = 2
+script = ExtResource("18_1ldn1")
+FogIntensity = 0.191
+FogColor = Color(0.11372549, 0.08235294, 0.2784314, 1)
+AberrationAmount = 0.001
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="Camera2D/ColorRect"]
+copy_mode = 2
+
 [node name="HUD" parent="." instance=ExtResource("14_wmpyy")]
 
 [node name="Hurtbox" type="Area2D" parent="."]
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(1, 4)
 shape = SubResource("CapsuleShape2D_wmpyy")
 
 [node name="AttackHitbox" type="Area2D" parent="." groups=["player_attack"]]
