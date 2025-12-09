@@ -1,7 +1,3 @@
-// RoomDungeon.cs
-// Floors + airtight thick walls with proper corners and floor-underpaint
-// WITH SPAWNING SUPPORT METHODS ADDED
-
 using Godot;
 using System;
 using System.Linq;
@@ -39,29 +35,101 @@ public partial class RoomDungeon : Node2D
 	[Export] public int Snow_TerrainSet  { get; set; } = 4;  [Export] public int Snow_Terrain  { get; set; } = 0;
 	[Export] public int Brick_TerrainSet { get; set; } = 5;  [Export] public int Brick_Terrain { get; set; } = 0;
 
-	[ExportGroup("Complete Wall Tileset")]
-	[Export] public int WallSourceId { get; set; } = 1;
+	[ExportGroup("Wall Tilesets - Grass")]
+	[Export] public int Grass_WallSourceId { get; set; } = 1;
+	[Export] public Vector2I Grass_OuterTopLeft     { get; set; } = new Vector2I(16, 13);
+	[Export] public Vector2I Grass_TopEdge          { get; set; } = new Vector2I(14, 13);
+	[Export] public Vector2I Grass_OuterTopRight    { get; set; } = new Vector2I(13, 13);
+	[Export] public Vector2I Grass_LeftEdge         { get; set; } = new Vector2I(17, 2);
+	[Export] public Vector2I Grass_Center           { get; set; } = new Vector2I(15, 2);
+	[Export] public Vector2I Grass_RightEdge        { get; set; } = new Vector2I(12, 2);
+	[Export] public Vector2I Grass_InnerTopLeft     { get; set; } = new Vector2I(13, 5);
+	[Export] public Vector2I Grass_InnerTopRight    { get; set; } = new Vector2I(16, 5);
+	[Export] public Vector2I Grass_InnerBottomLeft  { get; set; } = new Vector2I(16, 12);
+	[Export] public Vector2I Grass_InnerBottomRight { get; set; } = new Vector2I(13, 12);
+	[Export] public Vector2I Grass_OuterBottomLeft  { get; set; } = new Vector2I(16, 0);
+	[Export] public Vector2I Grass_BottomEdge       { get; set; } = new Vector2I(15, 0);
+	[Export] public Vector2I Grass_OuterBottomRight { get; set; } = new Vector2I(13, 0);
 
-	// Outer corners
-	[Export] public Vector2I OuterTopLeft     { get; set; } = new Vector2I(1, 13);
-	[Export] public Vector2I TopEdge          { get; set; } = new Vector2I(2, 13);
-	[Export] public Vector2I OuterTopRight    { get; set; } = new Vector2I(4, 13);
+	[ExportGroup("Wall Tilesets - Sand")]
+	[Export] public int Sand_WallSourceId { get; set; } = 1;
+	[Export] public Vector2I Sand_OuterTopLeft     { get; set; } = new Vector2I(10, 13);
+	[Export] public Vector2I Sand_TopEdge          { get; set; } = new Vector2I(8, 13);
+	[Export] public Vector2I Sand_OuterTopRight    { get; set; } = new Vector2I(7, 13);
+	[Export] public Vector2I Sand_LeftEdge         { get; set; } = new Vector2I(11, 2);
+	[Export] public Vector2I Sand_Center           { get; set; } = new Vector2I(9, 2);
+	[Export] public Vector2I Sand_RightEdge        { get; set; } = new Vector2I(6, 2);
+	[Export] public Vector2I Sand_InnerTopLeft     { get; set; } = new Vector2I(7, 5);
+	[Export] public Vector2I Sand_InnerTopRight    { get; set; } = new Vector2I(10, 5);
+	[Export] public Vector2I Sand_InnerBottomLeft  { get; set; } = new Vector2I(10, 12);
+	[Export] public Vector2I Sand_InnerBottomRight { get; set; } = new Vector2I(7, 12);
+	[Export] public Vector2I Sand_OuterBottomLeft  { get; set; } = new Vector2I(10, 0);
+	[Export] public Vector2I Sand_BottomEdge       { get; set; } = new Vector2I(9, 0);
+	[Export] public Vector2I Sand_OuterBottomRight { get; set; } = new Vector2I(7, 0);
 
-	// Sides / fill
-	[Export] public Vector2I LeftEdge         { get; set; } = new Vector2I(5, 2);
-	[Export] public Vector2I Center           { get; set; } = new Vector2I(3, 2);
-	[Export] public Vector2I RightEdge        { get; set; } = new Vector2I(0, 2);
+	[ExportGroup("Wall Tilesets - Rock")]
+	[Export] public int Rock_WallSourceId { get; set; } = 1;
+	[Export] public Vector2I Rock_OuterTopLeft     { get; set; } = new Vector2I(4, 13);
+	[Export] public Vector2I Rock_TopEdge          { get; set; } = new Vector2I(2, 13);
+	[Export] public Vector2I Rock_OuterTopRight    { get; set; } = new Vector2I(1, 13);
+	[Export] public Vector2I Rock_LeftEdge         { get; set; } = new Vector2I(5, 2);
+	[Export] public Vector2I Rock_Center           { get; set; } = new Vector2I(3, 2);
+	[Export] public Vector2I Rock_RightEdge        { get; set; } = new Vector2I(0, 2);
+	[Export] public Vector2I Rock_InnerTopLeft     { get; set; } = new Vector2I(1, 5);
+	[Export] public Vector2I Rock_InnerTopRight    { get; set; } = new Vector2I(4, 5);
+	[Export] public Vector2I Rock_InnerBottomLeft  { get; set; } = new Vector2I(4, 12);
+	[Export] public Vector2I Rock_InnerBottomRight { get; set; } = new Vector2I(1, 12);
+	[Export] public Vector2I Rock_OuterBottomLeft  { get; set; } = new Vector2I(4, 0);
+	[Export] public Vector2I Rock_BottomEdge       { get; set; } = new Vector2I(3, 0);
+	[Export] public Vector2I Rock_OuterBottomRight { get; set; } = new Vector2I(1, 0);
 
-	// Inner corners (concave)
-	[Export] public Vector2I InnerTopLeft     { get; set; } = new Vector2I(1, 5);
-	[Export] public Vector2I InnerTopRight    { get; set; } = new Vector2I(4, 5);
-	[Export] public Vector2I InnerBottomLeft  { get; set; } = new Vector2I(4, 12);
-	[Export] public Vector2I InnerBottomRight { get; set; } = new Vector2I(1, 12);
+	[ExportGroup("Wall Tilesets - Dirt")]
+	[Export] public int Dirt_WallSourceId { get; set; } = 1;
+	[Export] public Vector2I Dirt_OuterTopLeft     { get; set; } = new Vector2I(16, 13);
+	[Export] public Vector2I Dirt_TopEdge          { get; set; } = new Vector2I(14, 13);
+	[Export] public Vector2I Dirt_OuterTopRight    { get; set; } = new Vector2I(13, 13);
+	[Export] public Vector2I Dirt_LeftEdge         { get; set; } = new Vector2I(17, 2);
+	[Export] public Vector2I Dirt_Center           { get; set; } = new Vector2I(15, 2);
+	[Export] public Vector2I Dirt_RightEdge        { get; set; } = new Vector2I(12, 2);
+	[Export] public Vector2I Dirt_InnerTopLeft     { get; set; } = new Vector2I(13, 5);
+	[Export] public Vector2I Dirt_InnerTopRight    { get; set; } = new Vector2I(16, 5);
+	[Export] public Vector2I Dirt_InnerBottomLeft  { get; set; } = new Vector2I(16, 12);
+	[Export] public Vector2I Dirt_InnerBottomRight { get; set; } = new Vector2I(13, 12);
+	[Export] public Vector2I Dirt_OuterBottomLeft  { get; set; } = new Vector2I(16, 0);
+	[Export] public Vector2I Dirt_BottomEdge       { get; set; } = new Vector2I(15, 0);
+	[Export] public Vector2I Dirt_OuterBottomRight { get; set; } = new Vector2I(13, 0);
 
-	// Bottom row
-	[Export] public Vector2I OuterBottomLeft  { get; set; } = new Vector2I(4, 0);
-	[Export] public Vector2I BottomEdge       { get; set; } = new Vector2I(3, 0);
-	[Export] public Vector2I OuterBottomRight { get; set; } = new Vector2I(1, 0);
+	[ExportGroup("Wall Tilesets - Snow")]
+	[Export] public int Snow_WallSourceId { get; set; } = 1;
+	[Export] public Vector2I Snow_OuterTopLeft     { get; set; } = new Vector2I(10, 13);
+	[Export] public Vector2I Snow_TopEdge          { get; set; } = new Vector2I(8, 13);
+	[Export] public Vector2I Snow_OuterTopRight    { get; set; } = new Vector2I(7, 13);
+	[Export] public Vector2I Snow_LeftEdge         { get; set; } = new Vector2I(11, 2);
+	[Export] public Vector2I Snow_Center           { get; set; } = new Vector2I(9, 2);
+	[Export] public Vector2I Snow_RightEdge        { get; set; } = new Vector2I(6, 2);
+	[Export] public Vector2I Snow_InnerTopLeft     { get; set; } = new Vector2I(7, 5);
+	[Export] public Vector2I Snow_InnerTopRight    { get; set; } = new Vector2I(10, 5);
+	[Export] public Vector2I Snow_InnerBottomLeft  { get; set; } = new Vector2I(10, 12);
+	[Export] public Vector2I Snow_InnerBottomRight { get; set; } = new Vector2I(7, 12);
+	[Export] public Vector2I Snow_OuterBottomLeft  { get; set; } = new Vector2I(10, 0);
+	[Export] public Vector2I Snow_BottomEdge       { get; set; } = new Vector2I(9, 0);
+	[Export] public Vector2I Snow_OuterBottomRight { get; set; } = new Vector2I(7, 0);
+
+	[ExportGroup("Wall Tilesets - Brick")]
+	[Export] public int Brick_WallSourceId { get; set; } = 1;
+	[Export] public Vector2I Brick_OuterTopLeft     { get; set; } = new Vector2I(10, 13);
+	[Export] public Vector2I Brick_TopEdge          { get; set; } = new Vector2I(8, 13);
+	[Export] public Vector2I Brick_OuterTopRight    { get; set; } = new Vector2I(7, 13);
+	[Export] public Vector2I Brick_LeftEdge         { get; set; } = new Vector2I(11, 2);
+	[Export] public Vector2I Brick_Center           { get; set; } = new Vector2I(9, 2);
+	[Export] public Vector2I Brick_RightEdge        { get; set; } = new Vector2I(6, 2);
+	[Export] public Vector2I Brick_InnerTopLeft     { get; set; } = new Vector2I(7, 5);
+	[Export] public Vector2I Brick_InnerTopRight    { get; set; } = new Vector2I(10, 5);
+	[Export] public Vector2I Brick_InnerBottomLeft  { get; set; } = new Vector2I(10, 12);
+	[Export] public Vector2I Brick_InnerBottomRight { get; set; } = new Vector2I(7, 12);
+	[Export] public Vector2I Brick_OuterBottomLeft  { get; set; } = new Vector2I(10, 0);
+	[Export] public Vector2I Brick_BottomEdge       { get; set; } = new Vector2I(9, 0);
+	[Export] public Vector2I Brick_OuterBottomRight { get; set; } = new Vector2I(7, 0);
 
 	[Export] public int WallThickness { get; set; } = 5;
 
@@ -87,6 +155,11 @@ public partial class RoomDungeon : Node2D
 	public void Generate()
 	{
 		rng = (Seed == 0) ? new Random() : new Random(Seed);
+
+		// Randomly select a biome for this generation
+		var biomes = Enum.GetValues(typeof(TerrainFamily));
+		FloorFamily = (TerrainFamily)biomes.GetValue(rng.Next(biomes.Length));
+		GD.Print($"Selected biome: {FloorFamily}");
 
 		Ground.Clear();
 		Walls.Clear();
@@ -116,7 +189,122 @@ public partial class RoomDungeon : Node2D
 		GD.Print($"Generated {rooms.Count} rooms with thick airtight walls + underpainted floor");
 	}
 
-	// ---------- WALL BUILD ----------
+	private void PlaceWallTilesWithInnerCorners()
+	{
+		int placed = 0;
+
+		// Get the appropriate wall tiles for the current biome
+		var (sourceId, outerTL, topE, outerTR, leftE, center, rightE, 
+			 innerTL, innerTR, innerBL, innerBR, outerBL, bottomE, outerBR) = GetWallTiles(FloorFamily);
+
+		for (int y = 0; y < MapHeight; y++)
+		for (int x = 0; x < MapWidth; x++)
+		{
+			if (!wall[x, y]) continue;
+
+			bool hasFloorN  = InBounds(x, y - 1) && floor[x, y - 1];
+			bool hasFloorS  = InBounds(x, y + 1) && floor[x, y + 1];
+			bool hasFloorE  = InBounds(x + 1, y) && floor[x + 1, y];
+			bool hasFloorW  = InBounds(x - 1, y) && floor[x - 1, y];
+			bool hasFloorNE = InBounds(x + 1, y - 1) && floor[x + 1, y - 1];
+			bool hasFloorNW = InBounds(x - 1, y - 1) && floor[x - 1, y - 1];
+			bool hasFloorSE = InBounds(x + 1, y + 1) && floor[x + 1, y + 1];
+			bool hasFloorSW = InBounds(x - 1, y + 1) && floor[x - 1, y + 1];
+
+			Vector2I tileToUse = center;
+
+			// Concave inner corners: two orthogonals = floor, diagonal = not floor
+			if (hasFloorN && hasFloorW && !hasFloorNW)
+				tileToUse = innerTL;
+			else if (hasFloorN && hasFloorE && !hasFloorNE)
+				tileToUse = innerTR;
+			else if (hasFloorS && hasFloorW && !hasFloorSW)
+				tileToUse = innerBL;
+			else if (hasFloorS && hasFloorE && !hasFloorSE)
+				tileToUse = innerBR;
+			// Convex outer corners
+			else if (hasFloorS && hasFloorE && !hasFloorN && !hasFloorW)
+				tileToUse = outerTL;
+			else if (hasFloorS && hasFloorW && !hasFloorN && !hasFloorE)
+				tileToUse = outerTR;
+			else if (hasFloorN && hasFloorE && !hasFloorS && !hasFloorW)
+				tileToUse = outerBL;
+			else if (hasFloorN && hasFloorW && !hasFloorS && !hasFloorE)
+				tileToUse = outerBR;
+			// Edges
+			else if (hasFloorS)      tileToUse = topE;
+			else if (hasFloorN)      tileToUse = bottomE;
+			else if (hasFloorE)      tileToUse = leftE;
+			else if (hasFloorW)      tileToUse = rightE;
+
+			Walls.SetCell(0, new Vector2I(x, y), sourceId, tileToUse);
+			placed++;
+		}
+
+		GD.Print($"Placed {placed} wall tiles (with inner corners) for biome: {FloorFamily}");
+	}
+
+	// ---------- FLOOR GEN HELPERS ----------
+
+	private (int setId, int terrId) GetFloorTerrain(TerrainFamily f) => f switch
+	{
+		TerrainFamily.Grass => (Grass_TerrainSet, Grass_Terrain),
+		TerrainFamily.Sand  => (Sand_TerrainSet,  Sand_Terrain),
+		TerrainFamily.Rock  => (Rock_TerrainSet,  Rock_Terrain),
+		TerrainFamily.Dirt  => (Dirt_TerrainSet,  Dirt_Terrain),
+		TerrainFamily.Snow  => (Snow_TerrainSet,  Snow_Terrain),
+		TerrainFamily.Brick => (Brick_TerrainSet, Brick_Terrain),
+		_ => (Rock_TerrainSet, Rock_Terrain)
+	};
+
+	private (int sourceId, Vector2I outerTL, Vector2I topE, Vector2I outerTR, 
+			 Vector2I leftE, Vector2I center, Vector2I rightE,
+			 Vector2I innerTL, Vector2I innerTR, Vector2I innerBL, Vector2I innerBR,
+			 Vector2I outerBL, Vector2I bottomE, Vector2I outerBR) GetWallTiles(TerrainFamily f) => f switch
+	{
+		TerrainFamily.Grass => (
+			Grass_WallSourceId, Grass_OuterTopLeft, Grass_TopEdge, Grass_OuterTopRight,
+			Grass_LeftEdge, Grass_Center, Grass_RightEdge,
+			Grass_InnerTopLeft, Grass_InnerTopRight, Grass_InnerBottomLeft, Grass_InnerBottomRight,
+			Grass_OuterBottomLeft, Grass_BottomEdge, Grass_OuterBottomRight
+		),
+		TerrainFamily.Sand => (
+			Sand_WallSourceId, Sand_OuterTopLeft, Sand_TopEdge, Sand_OuterTopRight,
+			Sand_LeftEdge, Sand_Center, Sand_RightEdge,
+			Sand_InnerTopLeft, Sand_InnerTopRight, Sand_InnerBottomLeft, Sand_InnerBottomRight,
+			Sand_OuterBottomLeft, Sand_BottomEdge, Sand_OuterBottomRight
+		),
+		TerrainFamily.Rock => (
+			Rock_WallSourceId, Rock_OuterTopLeft, Rock_TopEdge, Rock_OuterTopRight,
+			Rock_LeftEdge, Rock_Center, Rock_RightEdge,
+			Rock_InnerTopLeft, Rock_InnerTopRight, Rock_InnerBottomLeft, Rock_InnerBottomRight,
+			Rock_OuterBottomLeft, Rock_BottomEdge, Rock_OuterBottomRight
+		),
+		TerrainFamily.Dirt => (
+			Dirt_WallSourceId, Dirt_OuterTopLeft, Dirt_TopEdge, Dirt_OuterTopRight,
+			Dirt_LeftEdge, Dirt_Center, Dirt_RightEdge,
+			Dirt_InnerTopLeft, Dirt_InnerTopRight, Dirt_InnerBottomLeft, Dirt_InnerBottomRight,
+			Dirt_OuterBottomLeft, Dirt_BottomEdge, Dirt_OuterBottomRight
+		),
+		TerrainFamily.Snow => (
+			Snow_WallSourceId, Snow_OuterTopLeft, Snow_TopEdge, Snow_OuterTopRight,
+			Snow_LeftEdge, Snow_Center, Snow_RightEdge,
+			Snow_InnerTopLeft, Snow_InnerTopRight, Snow_InnerBottomLeft, Snow_InnerBottomRight,
+			Snow_OuterBottomLeft, Snow_BottomEdge, Snow_OuterBottomRight
+		),
+		TerrainFamily.Brick => (
+			Brick_WallSourceId, Brick_OuterTopLeft, Brick_TopEdge, Brick_OuterTopRight,
+			Brick_LeftEdge, Brick_Center, Brick_RightEdge,
+			Brick_InnerTopLeft, Brick_InnerTopRight, Brick_InnerBottomLeft, Brick_InnerBottomRight,
+			Brick_OuterBottomLeft, Brick_BottomEdge, Brick_OuterBottomRight
+		),
+		_ => (
+			Rock_WallSourceId, Rock_OuterTopLeft, Rock_TopEdge, Rock_OuterTopRight,
+			Rock_LeftEdge, Rock_Center, Rock_RightEdge,
+			Rock_InnerTopLeft, Rock_InnerTopRight, Rock_InnerBottomLeft, Rock_InnerBottomRight,
+			Rock_OuterBottomLeft, Rock_BottomEdge, Rock_OuterBottomRight
+		)
+	};
 
 	private void BuildThickWalls()
 	{
@@ -198,70 +386,6 @@ public partial class RoomDungeon : Node2D
 				floor[x, y] = true; // underpaint
 		}
 	}
-
-	private void PlaceWallTilesWithInnerCorners()
-	{
-		int placed = 0;
-
-		for (int y = 0; y < MapHeight; y++)
-		for (int x = 0; x < MapWidth; x++)
-		{
-			if (!wall[x, y]) continue;
-
-			bool hasFloorN  = InBounds(x, y - 1) && floor[x, y - 1];
-			bool hasFloorS  = InBounds(x, y + 1) && floor[x, y + 1];
-			bool hasFloorE  = InBounds(x + 1, y) && floor[x + 1, y];
-			bool hasFloorW  = InBounds(x - 1, y) && floor[x - 1, y];
-			bool hasFloorNE = InBounds(x + 1, y - 1) && floor[x + 1, y - 1];
-			bool hasFloorNW = InBounds(x - 1, y - 1) && floor[x - 1, y - 1];
-			bool hasFloorSE = InBounds(x + 1, y + 1) && floor[x + 1, y + 1];
-			bool hasFloorSW = InBounds(x - 1, y + 1) && floor[x - 1, y + 1];
-
-			Vector2I tileToUse = Center;
-
-			// Concave inner corners: two orthogonals = floor, diagonal = not floor
-			if (hasFloorN && hasFloorW && !hasFloorNW)
-				tileToUse = InnerTopLeft;
-			else if (hasFloorN && hasFloorE && !hasFloorNE)
-				tileToUse = InnerTopRight;
-			else if (hasFloorS && hasFloorW && !hasFloorSW)
-				tileToUse = InnerBottomLeft;
-			else if (hasFloorS && hasFloorE && !hasFloorSE)
-				tileToUse = InnerBottomRight;
-			// Convex outer corners
-			else if (hasFloorS && hasFloorE && !hasFloorN && !hasFloorW)
-				tileToUse = OuterTopLeft;
-			else if (hasFloorS && hasFloorW && !hasFloorN && !hasFloorE)
-				tileToUse = OuterTopRight;
-			else if (hasFloorN && hasFloorE && !hasFloorS && !hasFloorW)
-				tileToUse = OuterBottomLeft;
-			else if (hasFloorN && hasFloorW && !hasFloorS && !hasFloorE)
-				tileToUse = OuterBottomRight;
-			// Edges
-			else if (hasFloorS)      tileToUse = TopEdge;
-			else if (hasFloorN)      tileToUse = BottomEdge;
-			else if (hasFloorE)      tileToUse = LeftEdge;
-			else if (hasFloorW)      tileToUse = RightEdge;
-
-			Walls.SetCell(0, new Vector2I(x, y), WallSourceId, tileToUse);
-			placed++;
-		}
-
-		GD.Print($"Placed {placed} wall tiles (with inner corners)");
-	}
-
-	// ---------- FLOOR GEN HELPERS ----------
-
-	private (int setId, int terrId) GetFloorTerrain(TerrainFamily f) => f switch
-	{
-		TerrainFamily.Grass => (Grass_TerrainSet, Grass_Terrain),
-		TerrainFamily.Sand  => (Sand_TerrainSet,  Sand_Terrain),
-		TerrainFamily.Rock  => (Rock_TerrainSet,  Rock_Terrain),
-		TerrainFamily.Dirt  => (Dirt_TerrainSet,  Dirt_Terrain),
-		TerrainFamily.Snow  => (Snow_TerrainSet,  Snow_Terrain),
-		TerrainFamily.Brick => (Brick_TerrainSet, Brick_Terrain),
-		_ => (Rock_TerrainSet, Rock_Terrain)
-	};
 
 	public struct RectI
 	{
