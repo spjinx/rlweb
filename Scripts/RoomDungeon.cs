@@ -1,7 +1,3 @@
-// RoomDungeon.cs
-// Floors + airtight thick walls with proper corners and floor-underpaint
-// WITH SPAWNING SUPPORT METHODS AND BIOME-BASED GENERATION
-
 using Godot;
 using System;
 using System.Linq;
