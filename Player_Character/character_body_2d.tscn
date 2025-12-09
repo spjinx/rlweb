@@ -588,18 +588,28 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g7mtp"]
-radius = 8.0
+radius = 7.0
 height = 28.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ov3sd"]
 shader = ExtResource("17_ntnaw")
+shader_parameter/vignette_intensity = 0.5
+shader_parameter/vignette_smoothness = 0.5
+shader_parameter/contrast = 1.2
+shader_parameter/saturation = 0.85
+shader_parameter/brightness = -0.1
+shader_parameter/fog_intensity = 0.15
+shader_parameter/fog_color = Color(0.1, 0.12, 0.15, 1)
+shader_parameter/grain_amount = 0.03
+shader_parameter/grain_speed = 1.0
+shader_parameter/aberration_amount = 0.002
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_wmpyy"]
-radius = 5.0
-height = 18.0
+radius = 9.0
+height = 26.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nl3p3"]
-radius = 22.203604
+radius = 31.0
 
 [node name="CharacterBody2D" type="CharacterBody2D"]
 script = ExtResource("1_l525f")
@@ -612,6 +622,7 @@ frame = 7
 frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, 1)
 shape = SubResource("CapsuleShape2D_g7mtp")
 
 [node name="WalkSound" type="AudioStreamPlayer2D" parent="."]
@@ -643,10 +654,6 @@ script = ExtResource("18_1ldn1")
 FogIntensity = 0.191
 FogColor = Color(0.11372549, 0.08235294, 0.2784314, 1)
 AberrationAmount = 0.001
-BloomThreshold = 2.0
-BloomIntensity = 0.035
-BloomSpread = 0.0
-BloomSamples = 3
 
 [node name="BackBufferCopy" type="BackBufferCopy" parent="Camera2D/ColorRect"]
 copy_mode = 2
@@ -656,7 +663,7 @@ copy_mode = 2
 [node name="Hurtbox" type="Area2D" parent="."]
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(1, 6)
+position = Vector2(1, 4)
 shape = SubResource("CapsuleShape2D_wmpyy")
 
 [node name="AttackHitbox" type="Area2D" parent="." groups=["player_attack"]]
