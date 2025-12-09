@@ -19,6 +19,21 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	[Export] public float AttackDuration { get; set; } = 0.2f;  // how long hitbox is active
 	[Export] public float AttackCooldown { get; set; } = 0.4f;  // delay between attacks
+	
+	[ExportGroup("Attack Effects")]
+	[Export] public PackedScene SlashEffectScene { get; set; }  // Optional: assign slash_effect.tscn
+	[Export] public bool EnableSlashEffects { get; set; } = true;
+	[Export] public float SlashArcRadius { get; set; } = 60.0f;
+	[Export] public float SlashArcAngle { get; set; } = 120.0f;
+	
+	[ExportGroup("Attack Movement")]
+	[Export] public float AttackDashSpeed { get; set; } = 300.0f;  // How fast to dash forward
+	[Export] public float AttackDashDuration { get; set; } = 0.15f;  // How long the dash lasts
+	[Export] public float AttackDashDecay { get; set; } = 10.0f;  // How quickly dash speed fades
+	
+	[ExportGroup("Mouse Aiming")]
+	[Export] public bool EnableMouseAiming { get; set; } = true;  // Attack toward mouse
+	[Export] public bool FlipSpriteToMouse { get; set; } = true;  // Flip sprite to face mouse
 
 	// STAMINA SIGNAL
 	[Signal]
@@ -65,6 +80,13 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	// Attack state
 	private bool isAttacking = false;
 	private float attackCooldownTimer = 0f;
+	
+	// Attack dash momentum
+	private Vector2 attackDashVelocity = Vector2.Zero;
+	private float attackDashTimer = 0f;
+	
+	// Slash effect
+	private SlashEffect slashEffect;
 
 	public override void _Ready()
 	{
@@ -96,7 +118,13 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		{
 			AttackHitbox.Monitoring = false;
 			AttackHitbox.AddToGroup("player_attack");
+			
+			// Connect to detect hits for impact effects
+			AttackHitbox.BodyEntered += OnAttackHitboxBodyEntered;
 		}
+		
+		// Setup slash effect
+		SetupSlashEffect();
 
 		if (SpawnOnReady && DungeonPath != null && !string.IsNullOrEmpty(DungeonPath.ToString()))
 		{
@@ -109,10 +137,29 @@ public partial class PlayerWithSpawn : CharacterBody2D
 	{
 		float dt = (float)delta;
 
+		// Update sprite flip to face mouse
+		if (EnableMouseAiming && FlipSpriteToMouse)
+		{
+			UpdateSpriteFlip();
+		}
+
 		HandleInput();
 		MoveAndAnimate(dt);
 		HandleFootsteps(dt);
 		UpdateStamina(dt);
+		
+		// Update attack dash momentum
+		if (attackDashTimer > 0f)
+		{
+			attackDashTimer -= dt;
+			// Decay the dash velocity
+			attackDashVelocity = attackDashVelocity.Lerp(Vector2.Zero, AttackDashDecay * dt);
+			
+			if (attackDashTimer <= 0f)
+			{
+				attackDashVelocity = Vector2.Zero;
+			}
+		}
 
 		// Attack cooldown timer
 		if (attackCooldownTimer > 0f)
@@ -161,8 +208,10 @@ public partial class PlayerWithSpawn : CharacterBody2D
 			if (Input.IsActionPressed("ui_down")) inputVelocity.Y += 1;
 		}
 
+		// Store normalized input direction
 		Velocity = inputVelocity.Normalized();
 
+		// Check run input
 		if (Input.IsActionPressed("run") && stamina > 0 && canRun && !isAttacking)
 			isRunning = true;
 		else
@@ -175,20 +224,35 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 	private void MoveAndAnimate(float delta)
 	{
-		// If attacking, freeze movement and let attack animation play
+		float currentSpeed = isRunning ? SpeedRun : SpeedWalk;
+		
+		// Store input velocity for animation
+		Vector2 inputVelocity = Velocity;
+		
+		// Calculate movement velocity
+		Vector2 moveVelocity = inputVelocity * currentSpeed;
+		
+		// Add attack dash momentum
+		moveVelocity += attackDashVelocity;
+		
+		// Apply velocity
+		Velocity = moveVelocity;
+		MoveAndSlide();
+		
+		// Restore input velocity for next frame and animation checks
+		Velocity = inputVelocity;
+
+		// Animation (check input velocity, not moveVelocity which includes dash)
 		if (isAttacking)
 		{
-			Velocity = Vector2.Zero;
-			MoveAndSlide();
+			// Keep playing attack animation
 			return;
 		}
-
-		float currentSpeed = isRunning ? SpeedRun : SpeedWalk;
-		Velocity *= currentSpeed;
-		MoveAndSlide();
-
-		if (Velocity == Vector2.Zero) PlayIdleAnimation();
-		else PlayMovementAnimation();
+		
+		if (inputVelocity.LengthSquared() < 0.01f) 
+			PlayIdleAnimation();
+		else 
+			PlayMovementAnimation();
 	}
 
 	private void UpdateStamina(float delta)
@@ -239,7 +303,20 @@ public partial class PlayerWithSpawn : CharacterBody2D
 
 		if (Sprite.SpriteFrames.HasAnimation(anim)) Sprite.Play(anim);
 
-		if (dir == "side") Sprite.FlipH = Velocity.X < 0;
+		// Handle sprite flipping for side animations
+		if (dir == "side")
+		{
+			// If mouse aiming is enabled and we want sprite to face mouse
+			if (EnableMouseAiming && FlipSpriteToMouse)
+			{
+				// Sprite flip is handled in UpdateSpriteFlip()
+			}
+			else
+			{
+				// Default behavior: flip based on movement direction
+				Sprite.FlipH = Velocity.X < 0;
+			}
+		}
 	}
 
 	private string GetDirectionName()
@@ -297,6 +374,18 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		}
 	}
 
+	private void UpdateSpriteFlip()
+	{
+		Vector2 mousePos = GetGlobalMousePosition();
+		Vector2 toMouse = mousePos - GlobalPosition;
+		
+		// Flip sprite based on mouse X position relative to player
+		if (Mathf.Abs(toMouse.X) > 10.0f) // Only flip if mouse is far enough
+		{
+			Sprite.FlipH = toMouse.X < 0; // Flip if mouse is to the left
+		}
+	}
+
 	public float GetStamina() => stamina;
 	public float GetMaxStamina() => MaxStamina;
 
@@ -332,16 +421,15 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		// Flash on hit
 		Sprite.Modulate = new Color(1, 1, 1, 0.5f);
 	}
-// Add this getter if you want to check health from other scripts
+
 	public float GetHealth() => currentHealth;
-	// Add this helper method so the HUD can read the max health
 	public float GetMaxHealth() => MaxHealth;
 
 	public void Heal(float amount)
 	{
 		// Don't heal if already dead
 		if (currentHealth <= 0) return;
-	 	currentHealth += amount;
+		currentHealth += amount;
 		// Clamp to MaxHealth so we don't go over 100%
 		if (currentHealth > MaxHealth)
 			currentHealth = MaxHealth;
@@ -385,6 +473,29 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		isAttacking = true;
 		attackCooldownTimer = AttackCooldown;
 
+		// Get attack direction (based on player rotation or mouse)
+		Vector2 attackDirection = GetAttackDirection();
+
+		// Apply dash momentum in attack direction
+		attackDashVelocity = attackDirection * AttackDashSpeed;
+		attackDashTimer = AttackDashDuration;
+
+		// Play slash effect
+		if (EnableSlashEffects && slashEffect != null)
+		{
+			// Adjust arc size based on exports
+			slashEffect.ArcRadius = SlashArcRadius;
+			slashEffect.ArcAngle = SlashArcAngle;
+			slashEffect.PlaySlash(attackDirection, GlobalPosition);
+		}
+
+		// Optional: Camera shake
+		var camera = GetViewport().GetCamera2D();
+		if (camera is CameraController cameraController)
+		{
+			cameraController.ShakeImpact(5.0f);
+		}
+
 		// Enable attack hitbox
 		AttackHitbox.Monitoring = true;
 
@@ -410,16 +521,74 @@ public partial class PlayerWithSpawn : CharacterBody2D
 		AttackHitbox.Monitoring = false;
 		isAttacking = false;
 	}
-	
-		public float GetHealth2()
+
+	private Vector2 GetAttackDirection()
 	{
-		return currentHealth;
+		// If mouse aiming is enabled, attack toward mouse
+		if (EnableMouseAiming)
+		{
+			Vector2 mousePos = GetGlobalMousePosition();
+			Vector2 toMouse = (mousePos - GlobalPosition);
+			
+			if (toMouse.Length() > 10.0f) // Only use mouse if it's far enough
+			{
+				return toMouse.Normalized();
+			}
+		}
+		
+		// Fallback: Attack in last movement direction
+		return GetDirectionVector();
 	}
 
-	public float GetMaxHealth2()
+	private Vector2 GetDirectionVector()
 	{
-		return MaxHealth;
+		// Convert lastDirection string to a Vector2
+		return lastDirection switch
+		{
+			"up" => Vector2.Up,
+			"down" => Vector2.Down,
+			"side" => Sprite.FlipH ? Vector2.Left : Vector2.Right,
+			_ => Vector2.Down
+		};
 	}
 
+	// ----------------- SLASH EFFECT SETUP -----------------
 
+	private void SetupSlashEffect()
+	{
+		if (!EnableSlashEffects)
+			return;
+
+		// Option 1: Use scene if provided
+		if (SlashEffectScene != null)
+		{
+			slashEffect = SlashEffectScene.Instantiate<SlashEffect>();
+			AddChild(slashEffect);
+		}
+		else
+		{
+			// Option 2: Create simple built-in effect
+			slashEffect = SlashEffect.CreateSimpleSlash(this);
+		}
+
+		if (slashEffect != null)
+		{
+			slashEffect.ArcRadius = SlashArcRadius;
+			slashEffect.ArcAngle = SlashArcAngle;
+		}
+	}
+
+	private void OnAttackHitboxBodyEntered(Node2D body)
+	{
+		// Play impact effect when hitting something
+		if (EnableSlashEffects && slashEffect != null)
+		{
+			Vector2 attackDir = GetAttackDirection();
+			slashEffect.PlayImpact(body.GlobalPosition, attackDir);
+		}
+	}
+
+	// Duplicate getters (keeping for compatibility)
+	public float GetHealth2() => currentHealth;
+	public float GetMaxHealth2() => MaxHealth;
 }
