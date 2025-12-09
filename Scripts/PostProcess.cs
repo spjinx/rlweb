@@ -25,13 +25,6 @@ public partial class PostProcess : ColorRect
 	[ExportGroup("Chromatic Aberration")]
 	[Export(PropertyHint.Range, "0,0.01,")] public float AberrationAmount { get; set; } = 0.002f;
 
-	[ExportGroup("Bloom")]
-	[Export] public bool EnableBloom { get; set; } = true;
-	[Export(PropertyHint.Range, "0,2,")] public float BloomThreshold { get; set; } = 0.8f;  // Brightness needed for bloom
-	[Export(PropertyHint.Range, "0,3,")] public float BloomIntensity { get; set; } = 0.6f;  // Strength of bloom
-	[Export(PropertyHint.Range, "0,0.02,")] public float BloomSpread { get; set; } = 0.005f;  // How far it spreads
-	[Export(PropertyHint.Range, "3,16,")] public int BloomSamples { get; set; } = 8;  // Quality
-
 	private ShaderMaterial shaderMaterial;
 	private Camera2D camera;
 
@@ -115,13 +108,6 @@ public partial class PostProcess : ColorRect
 
 		// Chromatic aberration
 		shaderMaterial.SetShaderParameter("aberration_amount", AberrationAmount);
-
-		// Bloom
-		shaderMaterial.SetShaderParameter("enable_bloom", EnableBloom);
-		shaderMaterial.SetShaderParameter("bloom_threshold", BloomThreshold);
-		shaderMaterial.SetShaderParameter("bloom_intensity", BloomIntensity);
-		shaderMaterial.SetShaderParameter("bloom_spread", BloomSpread);
-		shaderMaterial.SetShaderParameter("bloom_samples", BloomSamples);
 	}
 
 	// Helper methods to adjust effects at runtime
