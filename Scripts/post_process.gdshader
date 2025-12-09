@@ -23,6 +23,13 @@ uniform float grain_speed : hint_range(0.0, 10.0) = 1.0;
 // Chromatic aberration (optional, subtle)
 uniform float aberration_amount : hint_range(0.0, 0.01) = 0.002;
 
+// Bloom settings
+uniform bool enable_bloom = true;
+uniform float bloom_threshold : hint_range(0.0, 2.0) = 0.8;  // Brightness threshold for bloom
+uniform float bloom_intensity : hint_range(0.0, 3.0) = 0.6;  // How strong the bloom is
+uniform float bloom_spread : hint_range(0.0, 0.02) = 0.005;  // How far bloom spreads
+uniform int bloom_samples : hint_range(3, 16) = 8;  // Quality (more = better but slower)
+
 // Random function for grain
 float random(vec2 uv) {
     return fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453);
@@ -37,6 +44,40 @@ vec3 apply_contrast(vec3 color, float contrast_amount) {
 vec3 apply_saturation(vec3 color, float sat) {
     float gray = dot(color, vec3(0.299, 0.587, 0.114));
     return mix(vec3(gray), color, sat);
+}
+
+// Calculate luminance (brightness) of a color
+float luminance(vec3 color) {
+    return dot(color, vec3(0.2126, 0.7152, 0.0722));
+}
+
+// Simple box blur for bloom
+vec3 bloom_blur(sampler2D tex, vec2 uv, float spread, int samples) {
+    vec3 bloom_color = vec3(0.0);
+    float total_weight = 0.0;
+    
+    float angle_step = 6.28318530718 / float(samples); // 2*PI / samples
+    
+    for (int i = 0; i < samples; i++) {
+        float angle = float(i) * angle_step;
+        vec2 offset = vec2(cos(angle), sin(angle)) * spread;
+        
+        vec3 sample_color = texture(tex, uv + offset).rgb;
+        
+        // Only include bright parts in bloom
+        float lum = luminance(sample_color);
+        if (lum > bloom_threshold) {
+            float brightness = max(0.0, lum - bloom_threshold);
+            bloom_color += sample_color * brightness;
+            total_weight += brightness;
+        }
+    }
+    
+    if (total_weight > 0.0) {
+        bloom_color /= total_weight;
+    }
+    
+    return bloom_color;
 }
 
 void fragment() {
@@ -57,6 +98,12 @@ void fragment() {
     
     // Apply saturation (desaturate for darker mood)
     color = apply_saturation(color, saturation);
+    
+    // Bloom effect
+    if (enable_bloom) {
+        vec3 bloom = bloom_blur(SCREEN_TEXTURE, uv, bloom_spread, bloom_samples);
+        color += bloom * bloom_intensity;
+    }
     
     // Vignette effect
     float dist = length(center_uv);
