@@ -23,7 +23,7 @@ You need:
 
 Then:
 
-1. Clone the repository.
+1. Clone the repository and switch to the `dev` branch.
 2. Open Godot, choose Import, and select `project.godot`.
 3. Let Godot import the assets and build the C# solution.
 4. Press F5 to run.
@@ -34,17 +34,25 @@ The project uses the Compatibility renderer, so it runs on modest hardware.
 
 Movement, run, dash, attack and interact are defined in Godot's Input Map. Open Project > Project Settings > Input Map to see or change the keys.
 
+## Branches
+
+The finished game is on the `dev` branch, which is where the team merged its work. `main` is an earlier snapshot from before the final sprints. Feature branches are named after their Jira tasks.
+
 ## Layout
+
+This is the layout on `dev`.
 
 | Path | What it holds |
 | --- | --- |
 | `project.godot` | Godot project settings, including the input map |
 | `WebRogue.sln`, `WebRogue.csproj` | The C# solution |
-| `World/` | The main game scene and enemy scene |
-| `Scripts/` | Level generation scenes, enemy scripts and the enemy spawner |
-| `Player_Character/` | The player scene and script |
-| `RoomDungeon.cs` | The dungeon generator: rooms, corridors, floors and walls |
-| `Biome.cs` | Floor and wall settings for each biome |
+| `Scene/` | Game scenes: the main level, start screen, enemies, health potion, attack effect, music |
+| `Scenes/` | The HUD scene and its script |
+| `Scripts/RoomDungeon.cs` | The dungeon generator: rooms, corridors, floors and walls |
+| `Scripts/Biome.cs` | Floor and wall settings for each biome |
+| `Scripts/` | Also the camera, game manager, spawners, health potion, post-processing and enemy scripts |
+| `Player_Character/` | The player scene |
+| `tests/` | Test runner and tests for enemy spawning and player damage |
 | `Assets/` | Sprites, tilesets, fonts, music and sound effects |
 
 ## Team
