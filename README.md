@@ -61,7 +61,7 @@ Areas are taken from the commit history.
 
 | Person | Main areas |
 | --- | --- |
-| Shelby Jenkins | Project setup, dungeon and terrain generation, biomes, scene setup, camera, post-processing and attack effects |
+| Shelby Jenkins | Project manager: ran the team and its sprints, and taught the team Jira and Bitbucket. Also project setup, dungeon and terrain generation, biomes, scene setup, camera, post-processing and attack effects |
 | Bruce Homoya | Player movement and animation, HUD, health and stamina, health potions |
 | Chloe Jones | Start screen, quit button, music and sound effects, level progression, tests |
 | Adarsh Gurung | Enemies: movement, animation, health and damage, and the enemy spawner |
